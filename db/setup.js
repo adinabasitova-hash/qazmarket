@@ -21,8 +21,16 @@ async function run() {
     const hash = await bcrypt.hash('demo1234', 10);
     await client.query(
       `INSERT INTO customers (full_name, email, phone, password_hash) VALUES
-         ('Adina Bassitova', 'demo@qazmarket.kz',    '+77011234567', $1),
-         ('Daniyar Omarov',   'daniyar@qazmarket.kz', '+77017654321', $1)`,
+         ('Adina Bassitova', 'demo@qazmarket.kz', '+77011234567', $1),
+         ('Daniyar Omarov', 'daniyar@qazmarket.kz', '+77017654321', $1),
+         ('Demo Reviewer 03', 'review03@qazmarket.example', '+77000000003', $1),
+         ('Demo Reviewer 04', 'review04@qazmarket.example', '+77000000004', $1),
+         ('Demo Reviewer 05', 'review05@qazmarket.example', '+77000000005', $1),
+         ('Demo Reviewer 06', 'review06@qazmarket.example', '+77000000006', $1),
+         ('Demo Reviewer 07', 'review07@qazmarket.example', '+77000000007', $1),
+         ('Demo Reviewer 08', 'review08@qazmarket.example', '+77000000008', $1),
+         ('Demo Reviewer 09', 'review09@qazmarket.example', '+77000000009', $1),
+         ('Demo Reviewer 10', 'review10@qazmarket.example', '+77000000010', $1)`,
       [hash]
     );
 
