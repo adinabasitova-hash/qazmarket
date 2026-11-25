@@ -151,7 +151,7 @@ async function pageCatalog() {
         <span class="eyebrow"><span class="eyebrow-dot"></span> THE SMART WAY TO SHOP</span>
         <h1>Good finds.<br><em>Better everyday.</em></h1>
         <p>Explore everyday essentials and the latest tech, all in one place.</p>
-        <a class="btn btn-accent hero-cta" href="#products">Explore products <span>↘</span></a>
+        <a class="btn btn-accent hero-cta" href="#/" id="explore-btn">Explore products <span>↘</span></a>
         <div class="hero-proof"><span>✓ Curated essentials</span><span>✓ Secure checkout</span></div>
       </div>
       <div class="hero-art" aria-label="Featured electronics collection">
@@ -160,7 +160,7 @@ async function pageCatalog() {
         <div class="hero-spark spark-one">✳</div><div class="hero-spark spark-two">✦</div>
       </div>
     </section>
-    <div class="section-heading"><div><span class="eyebrow">FIND YOUR NEXT FAVORITE</span><h1>Shop the collection</h1></div><span class="section-note">Useful things, thoughtfully selected.</span></div>
+    <div class="section-heading" id="shop-section"><div><span class="eyebrow">FIND YOUR NEXT FAVORITE</span><h1>Shop the collection</h1></div><span class="section-note">Useful things, thoughtfully selected.</span></div>
     <div class="toolbar">
       <div class="search-wrap"><span>⌕</span><input id="search" placeholder="Search products, brands and more…" value="${esc(state.filter.q)}"></div>
       <label class="sort-wrap"><span>Sort by</span><select id="sort"><option value="featured">Featured</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option><option value="name">Name: A to Z</option></select></label>
@@ -171,6 +171,11 @@ async function pageCatalog() {
       ${categoriesCache.map((c) => `<button class="chip ${String(state.filter.category) === String(c.category_id) ? 'active' : ''}" data-cat="${c.category_id}">${icon(c.category_id)} ${esc(c.name)}</button>`).join('')}
     </div>
     <div id="products" class="grid"></div>`;
+
+  document.getElementById('explore-btn').addEventListener('click', (e) => {
+    e.preventDefault(); // иначе меняется hash и роутер перерисовывает страницу наверх
+    document.getElementById('shop-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
 
   let typingTimer;
   document.getElementById('search').addEventListener('input', (e) => {
