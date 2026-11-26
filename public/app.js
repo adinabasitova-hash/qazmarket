@@ -192,197 +192,87 @@ function renderNav() {
 let categoriesCache = null;
 
 async function pageCatalog() {
-  if (!categoriesCache) {
-    categoriesCache = await api('/products/categories');
-  }
-
+  if (!categoriesCache) categoriesCache = await api('/products/categories');
   $app.innerHTML = `
     <section class="catalog-hero">
       <div class="hero-copy">
         <span class="eyebrow"><span class="eyebrow-dot"></span> THE SMART WAY TO SHOP</span>
         <h1>Good finds.<br><em>Better everyday.</em></h1>
-        <p>Explore everyday essentials and the latest sports nutrition and training gear.</p>
+        <p>Explore sports nutrition, training gear and everyday essentials.</p>
         <a class="btn btn-accent hero-cta" href="#/" id="explore-btn">Explore products <span>↘</span></a>
         <div class="hero-proof"><span>✓ Curated essentials</span><span>✓ Secure checkout</span></div>
       </div>
-
-      <div class="hero-art" aria-label="Featured collection">
-        <div class="hero-orbit orbit-one"></div>
-        <div class="hero-orbit orbit-two"></div>
-        <div class="hero-floating-card">
-          <span class="hero-card-kicker">THIS WEEK'S PICKS</span>
-          <strong>Upgrade<br>your routine.</strong>
-          <span class="hero-card-link">Discover the collection ↗</span>
-        </div>
-        <div class="hero-spark spark-one">✳</div>
-        <div class="hero-spark spark-two">✦</div>
+      <div class="hero-art" aria-label="Featured electronics collection">
+        <div class="hero-orbit orbit-one"></div><div class="hero-orbit orbit-two"></div>
+        <div class="hero-floating-card"><span class="hero-card-kicker">THIS WEEK'S PICKS</span><strong>Upgrade<br>your routine.</strong><span class="hero-card-link">Discover the collection ↗</span></div>
+        <div class="hero-spark spark-one">✳</div><div class="hero-spark spark-two">✦</div>
       </div>
     </section>
-
-    <div class="section-heading" id="shop-section">
-      <div>
-        <span class="eyebrow">FIND YOUR NEXT FAVORITE</span>
-        <h1>Shop the collection</h1>
-      </div>
-      <span class="section-note">Useful things, thoughtfully selected.</span>
-    </div>
-
+    <div class="section-heading" id="shop-section"><div><span class="eyebrow">FIND YOUR NEXT FAVORITE</span><h1>Shop the collection</h1></div><span class="section-note">Useful things, thoughtfully selected.</span></div>
     <div class="toolbar">
-      <div class="search-wrap">
-        <span>⌕</span>
-        <input id="search" placeholder="Search products, brands and more…" value="${esc(state.filter.q)}">
-      </div>
-
-      <label class="sort-wrap">
-        <span>Sort by</span>
-        <select id="sort">
-          <option value="recommended">Recommended</option>
-          <option value="price-asc">Price: low to high</option>
-          <option value="price-desc">Price: high to low</option>
-          <option value="rating">Highest rated</option>
-          <option value="popular">Most popular</option>
-        </select>
-      </label>
-
-      <select id="minRating" aria-label="Minimum rating">
-        <option value="">All ratings</option>
-        <option value="4">4★ and above</option>
-        <option value="3">3★ and above</option>
-        <option value="2">2★ and above</option>
-      </select>
+      <div class="search-wrap"><span>⌕</span><input id="search" placeholder="Search products, brands and more…" value="${esc(state.filter.q)}"></div>
+      <label class="sort-wrap"><span>Sort by</span><select id="sort"><option value="featured">Featured</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option><option value="name">Name: A to Z</option></select></label>
     </div>
-
-    <div class="catalog-meta">
-      <span id="productCount">Loading products…</span>
-      <span>FREE DELIVERY ON SELECT ORDERS</span>
-    </div>
-
+    <div class="catalog-meta"><span id="result-count">Loading products…</span><span>FREE DELIVERY ON SELECT ORDERS</span></div>
     <div class="chips" id="chips">
-      <button class="chip ${state.filter.category === '' ? 'active' : ''}" data-cat="">
-        All
-      </button>
-
-      ${categoriesCache.map((c) => `
-        <button
-          class="chip ${String(state.filter.category) === String(c.category_id) ? 'active' : ''}"
-          data-cat="${c.category_id}"
-        >
-          ${icon(c.category_id)} ${esc(c.name)}
-        </button>
-      `).join('')}
+      <button class="chip ${state.filter.category === '' ? 'active' : ''}" data-cat="">All</button>
+      ${categoriesCache.map((c) => `<button class="chip ${String(state.filter.category) === String(c.category_id) ? 'active' : ''}" data-cat="${c.category_id}">${icon(c.category_id)} ${esc(c.name)}</button>`).join('')}
     </div>
-
-    <div id="products" class="grid"></div>
-  `;
-
-  document.getElementById('sort').value = state.filter.sort;
-  document.getElementById('minRating').value = state.filter.minRating;
+    <div id="products" class="grid"></div>`;
 
   document.getElementById('explore-btn').addEventListener('click', (e) => {
-    e.preventDefault();
+    e.preventDefault(); // иначе меняется hash и роутер перерисовывает страницу наверх
     document.getElementById('shop-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
 
   let typingTimer;
-
   document.getElementById('search').addEventListener('input', (e) => {
     clearTimeout(typingTimer);
-
-    typingTimer = setTimeout(() => {
-      state.filter.q = e.target.value.trim();
-      loadProducts();
-    }, 300);
+    typingTimer = setTimeout(() => { state.filter.q = e.target.value.trim(); loadProducts(); }, 300);
   });
-
-  document.getElementById('sort').addEventListener('change', (e) => {
-    state.filter.sort = e.target.value;
-    loadProducts();
-  });
-
-  document.getElementById('minRating').addEventListener('change', (e) => {
-    state.filter.minRating = e.target.value;
-    loadProducts();
-  });
-
   document.getElementById('chips').addEventListener('click', (e) => {
     const chip = e.target.closest('.chip');
     if (!chip) return;
-
     state.filter.category = chip.dataset.cat;
-
-    document.querySelectorAll('.chip').forEach((c) => {
-      c.classList.toggle('active', c === chip);
-    });
-
+    document.querySelectorAll('.chip').forEach((c) => c.classList.toggle('active', c === chip));
     loadProducts();
   });
-
+  document.getElementById('sort').addEventListener('change', loadProducts);
   await loadProducts();
 }
 
 async function loadProducts() {
   const box = document.getElementById('products');
-  if (!box) return;
-
   const params = new URLSearchParams();
-
   if (state.filter.q) params.set('q', state.filter.q);
   if (state.filter.category) params.set('category', state.filter.category);
-  if (state.filter.sort && state.filter.sort !== 'recommended') {
-    params.set('sort', state.filter.sort);
-  }
-  if (state.filter.minRating) params.set('minRating', state.filter.minRating);
+  let products = await api('/products?' + params);
+  const sort = document.getElementById('sort')?.value || 'featured';
+  if (sort === 'price-low') products.sort((a, b) => Number(a.price) - Number(b.price));
+  if (sort === 'price-high') products.sort((a, b) => Number(b.price) - Number(a.price));
+  if (sort === 'name') products.sort((a, b) => a.name.localeCompare(b.name));
+  const count = document.getElementById('result-count');
+  if (count) count.textContent = `${products.length} PRODUCTS`;
 
-  box.innerHTML = '<div class="loading">Loading products…</div>';
+  if (!products.length) { box.innerHTML = '<div class="empty">Nothing found. Try another search.</div>'; return; }
+  box.innerHTML = products.map((p) => `
+    <article class="product">
+      <a class="thumb c${p.category_id}" href="#/product/${p.product_id}"><img src="${productImage(p.product_id)}" alt="${esc(p.name)}" loading="lazy"><span class="product-tag">${p.available > 0 ? 'AVAILABLE NOW' : 'SOLD OUT'}</span><span class="quick-view">View details ↗</span></a>
+      <div class="product-body">
+        <div class="product-category">${esc(p.category || 'QAZMARKET PICKS')}</div>
+        <a class="product-name" href="#/product/${p.product_id}">${esc(p.name)}</a>
+        <div class="product-buy-row"><span class="price">${money(p.price)}</span>${stars(p.rating)}</div>
+        <div class="product-stock">${stockText(p.available)}</div>
+        <button class="btn btn-block" data-id="${p.product_id}" ${p.available <= 0 ? 'disabled' : ''}>
+          ${p.available <= 0 ? 'Out of stock' : 'Add to cart'}</button>
+      </div>
+    </article>`).join('');
 
-  try {
-    const products = await api('/products?' + params);
-
-    const count = document.getElementById('productCount');
-    if (count) count.textContent = `Found: ${products.length} products`;
-
-    if (!products.length) {
-      box.innerHTML = '<div class="empty">Nothing found. Try changing your filters.</div>';
-      return;
-    }
-
-    box.innerHTML = products.map((p) => `
-      <article class="product">
-        <a class="thumb c${p.category_id}" href="#/product/${p.product_id}">
-          <img src="${productImage(p.product_id)}" alt="${esc(p.name)}" loading="lazy">
-          <span class="product-tag">${p.available > 0 ? 'AVAILABLE NOW' : 'SOLD OUT'}</span>
-          <span class="quick-view">View details ↗</span>
-        </a>
-
-        <div class="product-body">
-          <div class="product-category">${esc(p.category || 'QAZMARKET PICKS')}</div>
-          <a class="product-name" href="#/product/${p.product_id}">${esc(p.name)}</a>
-
-          <div class="product-buy-row">
-            <span class="price">${money(p.price)}</span>
-            ${stars(p.rating, p.reviews_count)}
-          </div>
-
-          <div class="product-stock">${stockText(p.available)}</div>
-
-          <button class="btn btn-block" data-id="${p.product_id}" ${p.available <= 0 ? 'disabled' : ''}>
-            ${p.available <= 0 ? 'Out of stock' : 'Add to cart'}
-          </button>
-        </div>
-      </article>
-    `).join('');
-
-    box.onclick = (e) => {
-      const btn = e.target.closest('button[data-id]');
-      if (!btn) return;
-
-      const product = products.find((p) => p.product_id === Number(btn.dataset.id));
-      if (product) addToCart(product);
-    };
-
-  } catch (error) {
-    box.innerHTML = `<div class="empty">Error loading products: ${esc(error.message)}</div>`;
-  }
+  box.onclick = (e) => {
+    const btn = e.target.closest('button[data-id]');
+    if (!btn) return;
+    addToCart(products.find((p) => p.product_id === Number(btn.dataset.id)));
+  };
 }
 
 // ---------- Product page ----------
