@@ -14,14 +14,20 @@ const PRODUCT_SELECT = `
     JOIN inventory i USING (product_id)
     LEFT JOIN reviews r USING (product_id)`;
 
+
 // GET /api/products/categories
 router.get('/categories', ah(async (req, res) => {
-  const { rows } = await pool.query(
-    'SELECT category_id, name FROM categories ORDER BY category_id'
-  );
-
+  const { rows } = await pool.query(`
+    SELECT c.category_id, c.name
+    FROM categories c
+    JOIN products p USING (category_id)
+    WHERE p.is_active = TRUE
+    GROUP BY c.category_id, c.name
+    ORDER BY c.category_id
+  `);
   res.json(rows);
 }));
+
 
 // GET /api/products?q=phone&category=1&sort=price-asc&minRating=4
 router.get('/', ah(async (req, res) => {
