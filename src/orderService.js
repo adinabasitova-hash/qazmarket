@@ -5,6 +5,7 @@ const { httpError } = require('./helpers');
 
 // Which status can go to which (order-to-delivery process)
 const FLOW = {
+  awaiting_payment: ['paid', 'cancelled'], // Kaspi: invoice sent, waiting for the customer to pay
   new:       ['packed', 'cancelled'],   // cash on delivery: not paid yet
   paid:      ['packed', 'cancelled'],
   packed:    ['shipped', 'cancelled'],
@@ -26,6 +27,16 @@ async function changeStatus(client, orderId, to, { partnerId } = {}) {
   const { rows: items } = await client.query(
     'SELECT product_id, quantity FROM order_items WHERE order_id = $1', [orderId]
   );
+
+  if (to === 'paid') {
+    // Kaspi: the shop confirmed the payment in the Telegram bot
+    await client.query(
+      `UPDATE payments SET status = 'success', paid_at = NOW(),
+              provider_ref = COALESCE(provider_ref, 'KASPI-' || order_id)
+        WHERE order_id = $1 AND status = 'pending'`,
+      [orderId]
+    );
+  }
 
   if (to === 'cancelled') {
     // give the reserved items back to the shop

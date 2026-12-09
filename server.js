@@ -3,6 +3,7 @@
 require('dotenv').config();
 const app = require('./src/app');
 const pool = require('./src/db');
+const { startKaspiBot } = require('./src/kaspiBot');
 
 const PORT = process.env.PORT || 3000;
 
@@ -10,6 +11,7 @@ const PORT = process.env.PORT || 3000;
 pool.query('SELECT COUNT(*) FROM products')
   .then(() => {
     app.listen(PORT, () => console.log(`QazMarket is running: http://localhost:${PORT}`));
+    startKaspiBot(); // Telegram bot for Kaspi payments
   })
   .catch((err) => {
     console.error('Cannot use the database:', err.message);

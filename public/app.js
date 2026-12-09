@@ -460,13 +460,17 @@ async function pageCheckout() {
 
         <h3>2. Payment</h3>
         <label class="option"><input type="radio" name="method" value="card" checked> 💳 Bank card</label>
-        <label class="option"><input type="radio" name="method" value="qr"> 📲 Kaspi QR</label>
+        <label class="option"><input type="radio" name="method" value="qr"> 📲 Kaspi (счёт на ваш номер)</label>
         <label class="option"><input type="radio" name="method" value="cash_on_delivery"> 💵 Cash on delivery</label>
 
         <div id="cardBox">
           <label for="card">Card number</label>
           <input id="card" inputmode="numeric" placeholder="4400 1234 5678 9012" maxlength="23">
           <div class="hint">Demo payment: any 16 digits are approved. A card ending in <b>0000</b> is declined.</div>
+        </div>
+        <div id="kaspiBox" class="hint" style="display:none">
+          После оформления мы выставим счёт в Kaspi на номер <b>${esc(me.user.phone || '')}</b>.
+          Его нужно оплатить в течение 5 минут.
         </div>
       </div>
 
@@ -482,10 +486,13 @@ async function pageCheckout() {
   `;
 
   const cardBox = document.getElementById('cardBox');
+  const kaspiBox = document.getElementById('kaspiBox');
 
   document.querySelectorAll('input[name=method]').forEach((r) =>
     r.addEventListener('change', () => {
-      cardBox.style.display = r.value === 'card' && r.checked ? '' : 'none';
+      if (!r.checked) return;
+      cardBox.style.display = r.value === 'card' ? '' : 'none';
+      kaspiBox.style.display = r.value === 'qr' ? '' : 'none';
     })
   );
 
@@ -526,8 +533,15 @@ async function pageCheckout() {
         }
       });
 
+      if (result.status === 'awaiting_payment') {
+        // Kaspi: open the payment page; the cart stays until the payment is confirmed
+        location.hash = `#/kaspi/${result.order_id}`;
+        return;
+      }
+
       state.cart = [];
       saveCart();
+
       toast(`Order #${result.order_id} is placed!`);
       location.hash = '#/orders';
     } catch (ex) {
@@ -536,6 +550,105 @@ async function pageCheckout() {
       btn.textContent = 'Place order';
     }
   };
+}
+
+// ---------- Kaspi payment page ----------
+// #/kaspi/15 : "invoice sent", 5-minute timer, button "Оплатил".
+// The order is placed only after the shop confirms the payment in the Telegram bot.
+async function pageKaspi(id) {
+  if (!state.user) { location.hash = '#/login'; return; }
+
+  let order = await api(`/orders/${id}/kaspi`);
+  let pressed = false;                 // customer pressed "Оплатил"
+  let secondsLeft = order.seconds_left;
+  const isHere = () => location.hash === `#/kaspi/${id}`;
+  const timerText = () => `${Math.floor(secondsLeft / 60)}:${String(secondsLeft % 60).padStart(2, '0')}`;
+
+  function render() {
+    let body;
+
+    if (order.status === 'awaiting_payment' && secondsLeft > 0 && !pressed) {
+      // 1) invoice sent, timer, button
+      body = `
+        <div class="kaspi-icon">🧾</div>
+        <h1>Вам выставлен счёт на оплату</h1>
+        <p>Заказ <b>#${order.order_id}</b> на сумму <b>${money(order.total_amount)}</b></p>
+        <p>Счёт придёт в приложение <b>Kaspi.kz</b> на номер <b>${esc(order.phone)}</b>.</p>
+        <p>Оплатите в течение</p>
+        <div class="kaspi-timer" id="kaspiTimer">${timerText()}</div>
+        <button class="btn btn-accent btn-block" id="kaspiPaid">Оплатил</button>
+        <p class="muted small">Нажмите после оплаты в Kaspi. Заказ будет размещён, когда магазин подтвердит оплату.</p>`;
+    } else if (order.status === 'awaiting_payment') {
+      // 2) button pressed (or time is up): loading while the shop checks
+      body = `
+        <div class="spinner"></div>
+        <h1>Проверяем оплату…</h1>
+        <p>Как только магазин подтвердит оплату, заказ будет размещён. Не закрывайте страницу.</p>
+        <p class="muted">Осталось времени: <b id="kaspiTimer">${timerText()}</b></p>`;
+    } else if (order.status === 'cancelled') {
+      // 3a) not confirmed in time -> order is NOT placed
+      body = `
+        <div class="kaspi-icon">❌</div>
+        <h1>Оплата не подтверждена</h1>
+        <p>Заказ не размещён, деньги не списаны. Товары остались в корзине — можно попробовать ещё раз.</p>
+        <a class="btn btn-accent btn-block" href="#/cart">Вернуться в корзину</a>`;
+    } else {
+      // 3b) paid (or already packed, shipped...) -> order is placed
+      body = `
+        <div class="kaspi-icon">✅</div>
+        <h1>Оплата прошла успешно!</h1>
+        <p>Заказ <b>#${order.order_id}</b> размещён и скоро будет собран.</p>
+        <a class="btn btn-accent btn-block" href="#/orders">Мои заказы</a>`;
+    }
+
+    $app.innerHTML = `<div class="card kaspi-page">${body}</div>`;
+
+    const btn = document.getElementById('kaspiPaid');
+    if (btn) {
+      btn.onclick = async () => {
+        pressed = true;
+        render();
+        try {
+          await api(`/orders/${id}/kaspi-paid`, { method: 'POST' }); // tells the shop in Telegram
+        } catch (e) {
+          // the page keeps checking anyway
+        }
+      };
+    }
+  }
+
+  const waiting = () => order.status === 'awaiting_payment';
+
+  render();
+  if (!waiting()) return;
+
+  // countdown every second
+  const tick = setInterval(() => {
+    if (!isHere()) return clearInterval(tick);
+    secondsLeft = Math.max(secondsLeft - 1, 0);
+    const t = document.getElementById('kaspiTimer');
+    if (t) t.textContent = timerText();
+    if (secondsLeft === 0) { clearInterval(tick); render(); }
+  }, 1000);
+
+  // every 3 seconds ask the server: did the shop confirm the payment?
+  const poll = setInterval(async () => {
+    if (!isHere()) return clearInterval(poll);
+    try {
+      order = await api(`/orders/${id}/kaspi`);
+    } catch (e) {
+      return; // network problem: try again next time
+    }
+    if (waiting()) return;
+
+    clearInterval(poll);
+    clearInterval(tick);
+    if (order.status !== 'cancelled') {
+      state.cart = [];   // paid -> now the cart can be emptied
+      saveCart();
+    }
+    render();
+  }, 3000);
 }
 
 // ---------- My orders ----------
@@ -577,7 +690,7 @@ async function pageOrders() {
         </p>
 
         <div class="row">
-          ${['new', 'paid'].includes(o.status) ? `<button class="btn btn-sm btn-danger" data-cancel="${o.order_id}">Cancel order</button>` : ''}
+          ${['awaiting_payment', 'new', 'paid'].includes(o.status) ? `<button class="btn btn-sm btn-danger" data-cancel="${o.order_id}">Cancel order</button>` : ''}
           ${o.status === 'delivered' ? o.items.map((i) => `<a class="btn btn-sm btn-light" href="#/product/${i.product_id}">Review ${esc(i.name)}</a>`).join('') : ''}
           <a class="btn btn-sm btn-light" href="#/support?order=${o.order_id}">${o.status === 'delivered' ? 'Return / problem' : 'Ask about this order'}</a>
         </div>
@@ -840,6 +953,7 @@ async function pageAdmin() {
 }
 
 const ACTION_TEXT = {
+  paid: 'Confirm payment',
   packed: 'Mark packed',
   shipped: 'Ship',
   delivered: 'Delivered',
@@ -1043,6 +1157,7 @@ const routes = [
   [/^#\/cart$/, pageCart],
   [/^#\/checkout$/, pageCheckout],
   [/^#\/orders$/, pageOrders],
+  [/^#\/kaspi\/(\d+)$/, pageKaspi],
   [/^#\/support(\?.*)?$/, pageSupport],
   [/^#\/login$/, pageLogin],
   [/^#\/register$/, pageRegister],

@@ -3,11 +3,13 @@ const crypto = require('crypto');
 const pool = require('../db');
 const { ah, httpError, requireCustomer } = require('../helpers');
 const { changeStatus } = require('../orderService');
+const { notifyKaspiOrder, notifyCustomerPressedPaid, KASPI_PAY_MINUTES } = require('../kaspiBot');
 
 router.use(requireCustomer);
 
 // POST /api/orders  -> checkout
 // body: { items: [{product_id, quantity}], address_id, method: 'card'|'qr'|'cash_on_delivery', card_number }
+// method 'qr' = Kaspi: the order waits for payment, the shop owner gets a Telegram message
 //
 // KEY BUSINESS RULE: order + payment + stock reservation happen in ONE transaction.
 // Stock rows are locked (FOR UPDATE), so two customers cannot buy the last item at the same time.
@@ -67,8 +69,8 @@ router.post('/', ah(async (req, res) => {
     }
 
     // 4) payment (simulated gateway: a card number ending in 0000 is declined)
-    let payStatus = 'pending'; // cash on delivery
-    if (method !== 'cash_on_delivery') {
+    let payStatus = 'pending'; // cash on delivery and Kaspi (Kaspi is confirmed later in Telegram)
+    if (method === 'card') {
       const digits = String(card_number || '').replace(/\D/g, '');
       if (method === 'card' && digits.length < 12) throw httpError(400, 'Enter a card number (12-19 digits)');
       payStatus = method === 'card' && digits.endsWith('0000') ? 'failed' : 'success';
@@ -97,11 +99,18 @@ router.post('/', ah(async (req, res) => {
         [p.product_id, qty.get(p.product_id)]
       );
     }
-    const status = paid ? 'paid' : 'new';
+    let status = paid ? 'paid' : 'new';
+    if (method === 'qr') status = 'awaiting_payment';
     await client.query('UPDATE orders SET status = $2 WHERE order_id = $1', [order.order_id, status]);
 
     await client.query('COMMIT');
-    res.status(201).json({ order_id: order.order_id, status, total });
+
+    if (method === 'qr') {
+      // do not make the customer wait for Telegram; just log if it fails
+      notifyKaspiOrder(order.order_id).catch((err) => console.error('[kaspi] Telegram error:', err.message));
+    }
+
+    res.status(201).json({ order_id: order.order_id, status, total, pay_minutes: KASPI_PAY_MINUTES });
   } catch (e) {
     await client.query('ROLLBACK');
     throw e;
@@ -128,11 +137,38 @@ router.get('/', ah(async (req, res) => {
        LEFT JOIN deliveries d ON d.order_id = o.order_id
        LEFT JOIN delivery_partners dp ON dp.partner_id = d.partner_id
       WHERE o.customer_id = $1
+        -- unpaid Kaspi orders are not "placed": hide them from the customer
+        AND NOT (pay.method = 'qr' AND pay.status IN ('pending', 'failed'))
       GROUP BY o.order_id, a.address_id, pay.payment_id, d.delivery_id, dp.partner_id
       ORDER BY o.order_date DESC`,
     [req.user.id]
   );
   res.json(rows);
+}));
+
+// GET /api/orders/:id/kaspi  -> data for the Kaspi payment page (asked every few seconds)
+router.get('/:id/kaspi', ah(async (req, res) => {
+  const { rows } = await pool.query(
+    `SELECT o.order_id, o.status, o.total_amount, c.phone,
+            GREATEST(0, EXTRACT(EPOCH FROM (o.order_date + make_interval(mins => $3) - NOW())))::int AS seconds_left
+       FROM orders o JOIN customers c USING (customer_id)
+      WHERE o.order_id = $1 AND o.customer_id = $2`,
+    [req.params.id, req.user.id, KASPI_PAY_MINUTES]
+  );
+  if (!rows.length) throw httpError(404, 'Order not found');
+  res.json(rows[0]);
+}));
+
+// POST /api/orders/:id/kaspi-paid  -> customer pressed "Оплатил": tell the shop in Telegram
+router.post('/:id/kaspi-paid', ah(async (req, res) => {
+  const { rows } = await pool.query(
+    'SELECT status FROM orders WHERE order_id = $1 AND customer_id = $2', [req.params.id, req.user.id]
+  );
+  if (!rows.length) throw httpError(404, 'Order not found');
+  if (rows[0].status === 'awaiting_payment') {
+    notifyCustomerPressedPaid(Number(req.params.id)).catch((err) => console.error('[kaspi] Telegram error:', err.message));
+  }
+  res.json({ status: rows[0].status });
 }));
 
 // POST /api/orders/:id/cancel  -> customer can cancel before packing
@@ -144,7 +180,7 @@ router.post('/:id/cancel', ah(async (req, res) => {
       'SELECT status FROM orders WHERE order_id = $1 AND customer_id = $2', [req.params.id, req.user.id]
     );
     if (!rows.length) throw httpError(404, 'Order not found');
-    if (!['new', 'paid'].includes(rows[0].status)) {
+    if (!['awaiting_payment', 'new', 'paid'].includes(rows[0].status)) {
       throw httpError(400, 'This order is already packed — please contact support');
     }
     await changeStatus(client, Number(req.params.id), 'cancelled');

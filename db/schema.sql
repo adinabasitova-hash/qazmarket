@@ -85,7 +85,7 @@ CREATE TABLE orders (
     address_id      INT NOT NULL REFERENCES addresses(address_id),
     order_date      TIMESTAMP NOT NULL DEFAULT NOW(),
     status          VARCHAR(20) NOT NULL DEFAULT 'new'
-        CHECK (status IN ('new','paid','packed','shipped','delivered','cancelled','returned')),
+        CHECK (status IN ('awaiting_payment','new','paid','packed','shipped','delivered','cancelled','returned')),
     total_amount    NUMERIC(12,2) NOT NULL CHECK (total_amount >= 0)
 );
 
