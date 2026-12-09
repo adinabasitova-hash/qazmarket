@@ -4,6 +4,275 @@
 const $app = document.getElementById('app');
 const $nav = document.getElementById('nav');
 
+// ---------------- language + appearance preferences ----------------
+const preferences = {
+  language: localStorage.getItem('qm_language') || 'en',
+  theme: localStorage.getItem('qm_theme') || 'light'
+};
+
+const RU = {
+  'Free delivery on orders over 50,000 ₸': 'Бесплатная доставка при заказе от 50 000 ₸',
+  'Made for everyday discoveries': 'Создано для приятных ежедневных открытий',
+  'Thoughtful finds. Everyday value.': 'Продуманный выбор. Ценность на каждый день.',
+  'Catalog': 'Каталог', 'Cart': 'Корзина', 'My orders': 'Мои заказы', 'Support': 'Поддержка',
+  'Staff': 'Сотрудникам', 'Log in': 'Войти', 'Log out': 'Выйти', 'You are logged out': 'Вы вышли из аккаунта',
+  'THE SMART WAY TO SHOP': 'УМНЫЙ СПОСОБ ПОКУПОК', 'Good finds.': 'Отличные находки.', 'Better everyday.': 'Лучше каждый день.',
+  'Explore sports nutrition, training gear and everyday essentials.': 'Спортивное питание, товары для тренировок и полезные мелочи на каждый день.',
+  'Explore products': 'Смотреть товары', 'Curated essentials': 'Тщательно отобранные товары', 'Secure checkout': 'Безопасное оформление заказа',
+  'THIS WEEK\'S PICKS': 'ВЫБОР ЭТОЙ НЕДЕЛИ', 'Upgrade': 'Прокачай', 'your routine.': 'свои тренировки.',
+  'Discover the collection': 'Открыть коллекцию', 'FIND YOUR NEXT FAVORITE': 'НАЙДИ СВОЁ НОВОЕ ЛЮБИМОЕ',
+  'Shop the collection': 'Каталог товаров', 'Useful things, thoughtfully selected.': 'Полезные товары, выбранные с заботой.',
+  'Search products, brands and more…': 'Поиск товаров, брендов и другого…', 'Featured': 'Рекомендуемые',
+  'Price: low to high': 'Цена: по возрастанию', 'Price: high to low': 'Цена: по убыванию', 'Name': 'Название',
+  'AVAILABLE NOW': 'ЕСТЬ В НАЛИЧИИ', 'SOLD OUT': 'РАСПРОДАНО', 'QAZMARKET PICKS': 'ВЫБОР QAZMARKET',
+  'Nothing found. Try another search.': 'Ничего не найдено. Попробуйте другой запрос.', 'No ratings yet': 'Пока нет оценок',
+  'reviews': 'отзывов', 'Out of stock': 'Нет в наличии', 'In stock:': 'В наличии:', 'Only': 'Осталось', 'left': 'шт.',
+  'Add to cart': 'В корзину', 'Added to cart:': 'Добавлено в корзину:', 'Sorry, only': 'Извините, доступно только', 'available': 'шт.',
+  'Review': 'Оставить отзыв', 'Reviews': 'Отзывы', 'Write a review': 'Написать отзыв', 'Your rating': 'Ваша оценка',
+  'Your comment (optional)': 'Ваш комментарий (необязательно)', 'Submit review': 'Отправить отзыв',
+  'Thank you for your review!': 'Спасибо за ваш отзыв!', 'Go to checkout': 'Перейти к оформлению',
+  'Log in to checkout': 'Войдите, чтобы оформить заказ', 'Cart': 'Корзина', 'Your cart is empty.': 'Ваша корзина пуста.',
+  'Go to catalog': 'Перейти в каталог', 'Remove': 'Удалить', 'Subtotal': 'Промежуточный итог', 'Total': 'Итого',
+  'Continue shopping': 'Продолжить покупки', 'Checkout': 'Оформление заказа', 'Delivery address': 'Адрес доставки',
+  'Add another address': 'Добавить другой адрес', 'City': 'Город', 'Street, house': 'Улица, дом', 'Apartment': 'Квартира',
+  'Save address': 'Сохранить адрес', 'Address saved': 'Адрес сохранён', 'Payment method': 'Способ оплаты',
+  'Cash on delivery': 'Оплата при получении', 'Bank card': 'Банковская карта', 'Kaspi QR': 'Kaspi QR',
+  'Card number': 'Номер карты', 'Pay': 'Оплатить', 'Place order': 'Оформить заказ', 'Processing payment…': 'Обработка платежа…',
+  'Choose a delivery address': 'Выберите адрес доставки', 'Choose a payment method': 'Выберите способ оплаты',
+  'My orders': 'Мои заказы', 'No orders yet.': 'У вас пока нет заказов.', 'Start shopping': 'Начать покупки',
+  'Payment:': 'Оплата:', 'Address:': 'Адрес:', 'Courier:': 'Курьер:', 'Cancel order': 'Отменить заказ',
+  'Return / problem': 'Возврат / проблема', 'Ask about this order': 'Задать вопрос о заказе',
+  'Order cancelled, the money will be returned': 'Заказ отменён, деньги будут возвращены',
+  'Support': 'Поддержка', 'You have no requests yet.': 'У вас пока нет обращений.', 'New request': 'Новое обращение',
+  'Type': 'Тип', 'Question': 'Вопрос', 'Complaint': 'Жалоба', 'Return a product': 'Возврат товара',
+  'Order': 'Заказ', '— not about an order —': '— не относится к заказу —', 'Message': 'Сообщение',
+  'Describe your question or problem': 'Опишите ваш вопрос или проблему', 'Send': 'Отправить',
+  'Request sent. Our support team will answer soon.': 'Обращение отправлено. Служба поддержки скоро ответит.',
+  'Log in': 'Войти', 'Email': 'Электронная почта', 'Password': 'Пароль', 'No account?': 'Нет аккаунта?',
+  'Register': 'Зарегистрироваться', 'Create account': 'Создать аккаунт', 'Full name *': 'Полное имя *',
+  'Phone *': 'Телефон *', 'Password * (min 6)': 'Пароль * (минимум 6 символов)', 'City *': 'Город *',
+  'Street, house *': 'Улица, дом *', 'Already have an account?': 'Уже есть аккаунт?', 'Account created!': 'Аккаунт создан!',
+  'Staff login': 'Вход для сотрудников', 'For shop employees: sales, warehouse, support, finance.': 'Для сотрудников магазина: продажи, склад, поддержка, финансы.',
+  'Staff password': 'Пароль сотрудника', 'Enter': 'Войти', 'Staff panel': 'Панель сотрудников',
+  'Orders': 'Заказы', 'Stock & suppliers': 'Склад и поставщики', 'Support tickets': 'Обращения в поддержку',
+  'to pack (new + paid)': 'к сборке (новые + оплаченные)', 'packed / on the way': 'собраны / в пути',
+  'delivered': 'доставлено', 'revenue (today': 'выручка (сегодня', 'low-stock products': 'товары с низким запасом',
+  'open tickets': 'открытые обращения', 'Confirm payment': 'Подтвердить оплату', 'Mark packed': 'Отметить собранным',
+  'Ship': 'Отправить', 'Delivered': 'Доставлено', 'Cancel': 'Отменить', 'Return': 'Возврат',
+  'Courier for shipping:': 'Служба доставки:', 'Date': 'Дата', 'Customer': 'Покупатель', 'Items': 'Товары',
+  'Payment': 'Оплата', 'Status': 'Статус', 'Next step': 'Следующий шаг', 'Available = on hand − reserved (reserved = paid orders that have not left the warehouse yet). Orange rows need restocking.': 'Доступно = на складе − зарезервировано (зарезервированы оплаченные заказы, ещё не покинувшие склад). Оранжевые строки требуют пополнения.',
+  'Product': 'Товар', 'On hand': 'На складе', 'Reserved': 'Зарезервировано', 'Available': 'Доступно', 'Reorder at': 'Порог заказа',
+  'Incoming': 'В пути', 'Supplier': 'Поставщик', 'Order from supplier': 'Заказать у поставщика', 'Purchase orders': 'Заказы поставщикам',
+  'Qty': 'Кол-во', 'Ordered': 'Заказано', 'Expected': 'Ожидается', 'Goods received': 'Товар получен',
+  'No purchase orders': 'Нет заказов поставщикам', 'No tickets': 'Нет обращений', 'Change': 'Изменить',
+  'Purchase order sent to supplier': 'Заказ отправлен поставщику', 'Stock updated': 'Остатки обновлены', 'Ticket updated': 'Обращение обновлено',
+  'Loading…': 'Загрузка…', 'Back to catalog': 'Вернуться в каталог', 'Request failed': 'Не удалось выполнить запрос',
+  'Order not found': 'Заказ не найден', 'Wrong email or password': 'Неверная почта или пароль',
+  'Please fill in all required fields': 'Заполните все обязательные поля', 'Password must be at least 6 characters': 'Пароль должен содержать не менее 6 символов',
+  'Wrong staff password': 'Неверный пароль сотрудника', 'City and street are required': 'Укажите город и улицу',
+  'Choose a ticket type': 'Выберите тип обращения', 'Please describe the problem': 'Опишите проблему',
+  'A return is possible only for a delivered order': 'Возврат возможен только для доставленного заказа',
+  'Choose the order you want to return': 'Выберите заказ, который хотите вернуть',
+  'This order is already packed — please contact support': 'Заказ уже собран — обратитесь в поддержку',
+  'Your cart is empty': 'Ваша корзина пуста', 'Wrong cart data': 'Некорректные данные корзины',
+  'Some products are no longer sold': 'Некоторые товары больше не продаются', 'Not enough stock:': 'Недостаточно товара на складе:',
+  'Enter a card number (12-19 digits)': 'Введите номер карты (12–19 цифр)',
+  'Payment was declined by the bank. The order was cancelled, no money was taken.': 'Банк отклонил платёж. Заказ отменён, деньги не списаны.',
+  'You can review a product only after it is delivered to you': 'Оставить отзыв можно только после доставки товара',
+  'Rating must be 1-5': 'Оценка должна быть от 1 до 5', 'Wrong status': 'Неверный статус',
+  'Order #': 'Заказ №', 'Cancel order': 'Отменить заказ', 'Question': 'Вопрос', 'Complaint': 'Жалоба', 'Return': 'Возврат',
+  'new': 'новый', 'paid': 'оплачен', 'packed': 'собран', 'shipped': 'отправлен', 'delivered': 'доставлен', 'in progress': 'в работе',
+  'cancelled': 'отменён', 'returned': 'возвращён', 'awaiting_payment': 'ожидает оплаты', 'awaiting payment': 'ожидает оплаты', 'in_progress': 'в работе',
+  'resolved': 'решено', 'closed': 'закрыто', 'pending': 'ожидает', 'success': 'успешно', 'failed': 'ошибка',
+  'cash on delivery': 'оплата при получении', 'qr': 'QR-оплата', 'card': 'карта',
+  'Protein & Supplements': 'Протеин и добавки', 'Hydration': 'Напитки и гидратация', 'Protein Bars': 'Протеиновые батончики',
+  'Bottles & Shakers': 'Бутылки и шейкеры', 'Training Gear': 'Экипировка для тренировок', 'Supports & Weights': 'Фиксаторы и утяжелители',
+  'FORGE Whey Protein 900 g': 'FORGE Сывороточный протеин 900 г',
+  'FORGE Whey Protein 900 g — Chocolate': 'FORGE Сывороточный протеин 900 г — шоколад',
+  'FORGE Whey Isolate 700 g': 'FORGE Сывороточный изолят 700 г', 'FORGE Casein Protein 750 g': 'FORGE Казеиновый протеин 750 г',
+  'FORGE Creatine Monohydrate 300 g': 'FORGE Креатин моногидрат 300 г', 'FORGE Creatine Monohydrate 500 g': 'FORGE Креатин моногидрат 500 г',
+  'FORGE Mass Gainer 1 kg': 'FORGE Гейнер 1 кг', 'FORGE Mass Gainer 3 kg': 'FORGE Гейнер 3 кг',
+  'FORGE EAA Powder 300 g': 'FORGE Комплекс EAA 300 г', 'FORGE Magnesium 60 capsules': 'FORGE Магний, 60 капсул',
+  'FORGE Electrolyte Drink Mix 20 servings': 'FORGE Электролиты, 20 порций', 'FORGE Electrolyte Drink 500 ml': 'FORGE Электролитный напиток 500 мл',
+  'FORGE Protein Bar — Box of 12': 'FORGE Протеиновые батончики — 12 шт.', 'FORGE Protein Bar 60 g': 'FORGE Протеиновый батончик 60 г',
+  'FORGE Shaker Bottle 700 ml': 'FORGE Шейкер 700 мл', 'FORGE Sports Bottle 1 L': 'FORGE Спортивная бутылка 1 л',
+  'FORGE Tritan Bottle 750 ml': 'FORGE Бутылка Tritan 750 мл', 'FORGE Fitness Gloves': 'FORGE Перчатки для фитнеса',
+  'FORGE Palm Grips': 'FORGE Накладки для ладоней', 'FORGE Athletic Lifting Belt': 'FORGE Пояс для тяжёлой атлетики',
+  'FORGE Lifting Straps': 'FORGE Лямки для тяги', 'FORGE Wrist Wraps': 'FORGE Кистевые бинты',
+  'FORGE Sweat Wristbands': 'FORGE Напульсники', 'FORGE Knee Support Pair': 'FORGE Наколенники, пара',
+  'FORGE Elbow Support Pair': 'FORGE Налокотники, пара', 'FORGE Ankle Support Pair': 'FORGE Фиксаторы голеностопа, пара',
+  'FORGE Wrist & Ankle Weights 2 × 1 kg': 'FORGE Утяжелители для рук и ног 2 × 1 кг',
+  'FORGE Wrist & Ankle Weights 2 × 2 kg': 'FORGE Утяжелители для рук и ног 2 × 2 кг',
+  'FORGE Weighted Vest 5 kg': 'FORGE Утяжелённый жилет 5 кг', 'FORGE Weighted Vest 10 kg': 'FORGE Утяжелённый жилет 10 кг'
+  , 'View details ↗': 'Подробнее ↗', 'Loading products…': 'Загрузка товаров…',
+  'FREE DELIVERY ON SELECT ORDERS': 'БЕСПЛАТНАЯ ДОСТАВКА НА ВЫБРАННЫЕ ЗАКАЗЫ', 'Sort by': 'Сортировать', 'All': 'Все',
+  'Back to catalog': 'Назад в каталог', 'No reviews yet.': 'Пока нет отзывов.',
+  'You can review a product after it is delivered to you.': 'Вы можете оставить отзыв после доставки товара.',
+  'What do you think about this product?': 'Что вы думаете об этом товаре?', 'Send review': 'Отправить отзыв',
+  'each': 'за шт.', 'Delivery': 'Доставка', 'Free': 'Бесплатно', '1. Delivery address': '1. Адрес доставки',
+  '2. Payment': '2. Оплата', 'Your order': 'Ваш заказ', '(default)': '(по умолчанию)', '+ Add another address': '+ Добавить другой адрес',
+  '💳 Bank card': '💳 Банковская карта', '💵 Cash on delivery': '💵 Оплата при получении',
+  'Items are reserved for you as soon as the order is placed.': 'Товары резервируются для вас сразу после оформления заказа.',
+  'Tracking': 'Отслеживание', 'Goods received': 'Товар получен', 'Agent': 'Сотрудник',
+  'Name: A to Z': 'Название: от А до Я', 'revenue (today': 'выручка (сегодня',
+  'What is the best way to clean the shaker lid?': 'Как лучше всего очистить крышку шейкера?',
+  'Could you confirm the delivery estimate for my order?': 'Не могли бы вы подтвердить предполагаемый срок доставки моего заказа?',
+  'Brand: FORGE Athletics. Whey protein powder, vanilla flavor, 900 g tub.': 'Бренд FORGE Athletics. Сывороточный протеин со вкусом ванили, банка 900 г.',
+  'Brand: FORGE Athletics. Whey protein powder, chocolate flavor, 900 g tub.': 'Бренд FORGE Athletics. Сывороточный протеин со вкусом шоколада, банка 900 г.',
+  'Brand: FORGE Athletics. Whey protein isolate powder, 700 g tub.': 'Бренд FORGE Athletics. Сывороточный изолят, банка 700 г.',
+  'Brand: FORGE Athletics. Slow-release casein protein powder, 750 g tub.': 'Бренд FORGE Athletics. Казеиновый протеин медленного усвоения, банка 750 г.',
+  'Brand: FORGE Athletics. Creatine monohydrate powder, 300 g pouch.': 'Бренд FORGE Athletics. Креатин моногидрат, упаковка 300 г.',
+  'Brand: FORGE Athletics. Creatine monohydrate powder, 500 g pouch.': 'Бренд FORGE Athletics. Креатин моногидрат, упаковка 500 г.',
+  'Brand: FORGE Athletics. Mass gainer powder, vanilla flavor, 1 kg bag.': 'Бренд FORGE Athletics. Гейнер со вкусом ванили, упаковка 1 кг.',
+  'Brand: FORGE Athletics. Mass gainer powder, chocolate flavor, 3 kg bag.': 'Бренд FORGE Athletics. Гейнер со вкусом шоколада, упаковка 3 кг.',
+  'Brand: FORGE Athletics. Essential amino acid drink mix, 300 g.': 'Бренд FORGE Athletics. Смесь незаменимых аминокислот, 300 г.',
+  'Brand: FORGE Athletics. Magnesium supplement, 60-capsule bottle.': 'Бренд FORGE Athletics. Добавка с магнием, 60 капсул.',
+  'Brand: FORGE Athletics. Electrolyte powder drink mix, 20 servings.': 'Бренд FORGE Athletics. Порошок с электролитами, 20 порций.',
+  'Brand: FORGE Athletics. Ready-to-drink electrolyte beverage, 500 ml.': 'Бренд FORGE Athletics. Готовый электролитный напиток, 500 мл.',
+  'Brand: FORGE Athletics. Protein bars, assorted flavors, box of 12.': 'Бренд FORGE Athletics. Протеиновые батончики разных вкусов, коробка из 12 штук.',
+  'Brand: FORGE Athletics. Single 60 g protein bar, chocolate brownie flavor.': 'Бренд FORGE Athletics. Протеиновый батончик со вкусом шоколадного брауни, 60 г.',
+  'Brand: FORGE Athletics. Leak-resistant shaker bottle with mixing grid, 700 ml.': 'Бренд FORGE Athletics. Герметичный шейкер с сеткой для смешивания, 700 мл.',
+  'Brand: FORGE Athletics. Reusable sports water bottle, 1 litre.': 'Бренд FORGE Athletics. Многоразовая спортивная бутылка для воды, 1 л.',
+  'Brand: FORGE Athletics. Lightweight Tritan training bottle, 750 ml.': 'Бренд FORGE Athletics. Лёгкая тренировочная бутылка из Tritan, 750 мл.',
+  'Brand: FORGE Athletics. Breathable gym gloves with padded palms.': 'Бренд FORGE Athletics. Дышащие перчатки для спортзала с мягкими накладками на ладонях.',
+  'Brand: FORGE Athletics. Protective palm grips for pull-ups and bar work.': 'Бренд FORGE Athletics. Защитные накладки на ладони для подтягиваний и работы со штангой.',
+  'Brand: FORGE Athletics. Adjustable strength-training belt for gym workouts.': 'Бренд FORGE Athletics. Регулируемый пояс для силовых тренировок.',
+  'Brand: FORGE Athletics. Pair of lifting straps for pulling exercises.': 'Бренд FORGE Athletics. Пара лямок для тяговых упражнений.',
+  'Brand: FORGE Athletics. Pair of supportive wrist wraps for training.': 'Бренд FORGE Athletics. Пара поддерживающих кистевых бинтов для тренировок.',
+  'Brand: FORGE Athletics. Pair of absorbent training wristbands.': 'Бренд FORGE Athletics. Пара впитывающих напульсников для тренировок.',
+  'Brand: FORGE Athletics. Pair of elastic knee supports for training.': 'Бренд FORGE Athletics. Пара эластичных наколенников для тренировок.',
+  'Brand: FORGE Athletics. Pair of elbow sleeves for workout support.': 'Бренд FORGE Athletics. Пара налокотников для поддержки во время тренировок.',
+  'Brand: FORGE Athletics. Pair of adjustable ankle supports.': 'Бренд FORGE Athletics. Пара регулируемых фиксаторов голеностопа.',
+  'Brand: FORGE Athletics. Adjustable pair of 1 kg weighted cuffs.': 'Бренд FORGE Athletics. Регулируемая пара утяжелителей по 1 кг.',
+  'Brand: FORGE Athletics. Pair of 2 kg weighted cuffs for conditioning.': 'Бренд FORGE Athletics. Пара утяжелителей по 2 кг для тренировок.',
+  'Brand: FORGE Athletics. Adjustable 5 kg weighted training vest.': 'Бренд FORGE Athletics. Регулируемый утяжелённый жилет 5 кг.',
+  'Brand: FORGE Athletics. Adjustable 10 kg weighted training vest.': 'Бренд FORGE Athletics. Регулируемый утяжелённый жилет 10 кг.',
+  'Mixes easily and the vanilla flavor is pleasant.': 'Легко размешивается, приятный ванильный вкус.',
+  'Fine powder and easy to add to my post-workout routine.': 'Мелкий порошок, удобно добавлять в рацион после тренировки.',
+  'Good value for the size. No clumps in my shaker.': 'Хорошее соотношение цены и объёма. В шейкере не образуются комочки.',
+  'Chocolate taste is nice, a little sweet for me.': 'Приятный шоколадный вкус, но для меня немного сладковат.',
+  'Light texture and mixes well with water.': 'Лёгкая текстура, хорошо смешивается с водой.',
+  'Simple creatine, dissolves well when stirred.': 'Простой креатин, хорошо растворяется при размешивании.',
+  'Convenient larger pack for regular use.': 'Удобная большая упаковка для регулярного использования.',
+  'Good option for adding calories to a shake.': 'Хороший вариант, чтобы сделать коктейль более калорийным.',
+  'Easy-to-swallow capsules and compact bottle.': 'Капсулы легко проглатываются, компактная упаковка.',
+  'Refreshing after a workout; handy single-serve sachets.': 'Освежает после тренировки; удобные порционные пакетики.',
+  'Nice texture and easy to take on the go.': 'Приятная текстура, удобно брать с собой.',
+  'Tastes good with coffee. Good snack size.': 'Хорошо сочетается с кофе. Удобный размер для перекуса.',
+  'Does not leak in my gym bag.': 'Не протекает в спортивной сумке.',
+  'Lightweight bottle and easy to clean.': 'Лёгкая бутылка, которую легко мыть.',
+  'Comfortable padding for lifting sessions.': 'Удобная мягкая подкладка для силовых тренировок.',
+  'Good grip for pull-ups and bar work.': 'Хорошее сцепление для подтягиваний и упражнений со штангой.',
+  'Solid support and easy to adjust.': 'Надёжная поддержка, легко регулируется.',
+  'Useful for heavier pulling exercises.': 'Полезны для упражнений с тяжёлыми тягами.',
+  'Wrist wraps feel secure without being too stiff.': 'Кистевые бинты хорошо фиксируют запястья и не слишком жёсткие.',
+  'Good fit and comfortable during leg workouts.': 'Хорошо сидят и удобны во время тренировки ног.',
+  'Straps are easy to fasten and feel sturdy.': 'Лямки легко закрепляются и кажутся прочными.',
+  'Adjustable vest fits well for walks and bodyweight training.': 'Регулируемый жилет хорошо подходит для прогулок и тренировок с собственным весом.'
+};
+
+const EN = {
+  'После оформления мы выставим счёт в Kaspi на номер': 'After checkout, we will issue a Kaspi invoice to',
+  'Его нужно оплатить в течение 5 минут.': 'Please pay it within 5 minutes.',
+  'Заказ': 'Order', 'на сумму': 'for', 'Счёт придёт в приложение': 'The invoice will arrive in the Kaspi app at',
+  'Осталось времени:': 'Time remaining:', 'Вам выставлен счёт на оплату': 'Your payment invoice is ready',
+  'Оплатите в течение': 'Please pay within', 'Оплатил': 'I have paid',
+  'Нажмите после оплаты в Kaspi. Заказ будет размещён, когда магазин подтвердит оплату.': 'After paying in Kaspi, click the button above. The order will be placed once the store confirms the payment.',
+  'Проверяем оплату…': 'Checking payment…',
+  'Как только магазин подтвердит оплату, заказ будет размещён. Не закрывайте страницу.': 'The order will be placed as soon as the store confirms the payment. Do not close this page.',
+  'Оплата не подтверждена': 'Payment was not confirmed',
+  'Заказ не размещён, деньги не списаны. Товары остались в корзине — можно попробовать ещё раз.': 'The order was not placed and no money was charged. Your items are still in the cart — you can try again.',
+  'Вернуться в корзину': 'Return to cart', 'Оплата прошла успешно!': 'Payment successful!',
+  'размещён и скоро будет собран.': 'has been placed and will be packed soon.', 'Мои заказы': 'My orders',
+  'Kaspi (счёт на ваш номер)': 'Kaspi (invoice to your number)', '📲 Kaspi (счёт на ваш номер)': '📲 Kaspi (invoice to your number)',
+  'доставлено': 'delivered', 'новый': 'new', 'оплачен': 'paid', 'собран': 'packed', 'отправлен': 'shipped',
+  'отменён': 'cancelled', 'возвращён': 'returned', 'ожидает оплаты': 'awaiting payment', 'в работе': 'in progress',
+  'решено': 'resolved', 'закрыто': 'closed', 'ожидает': 'pending', 'успешно': 'success', 'ошибка': 'failed'
+};
+
+function translateText(value) {
+  const dictionary = preferences.language === 'ru' ? RU : EN;
+  const trimmed = String(value).trim();
+  if (dictionary[trimmed]) return String(value).replace(trimmed, dictionary[trimmed]);
+  if (preferences.language === 'ru') {
+    let result = String(value);
+    result = result.replace(/^Added to cart: /, 'Добавлено в корзину: ')
+      .replace(/^Order #(\d+)$/, 'Заказ №$1')
+      .replace(/^Review /, 'Оставить отзыв: ')
+      .replace(/^Payment: /, 'Оплата: ')
+      .replace(/^Address: /, 'Адрес: ')
+      .replace(/^Courier: /, 'Курьер: ')
+      .replace(/^Tracking /, 'Отслеживание: ')
+      .replace(/^revenue \(today /, 'выручка (сегодня ')
+      .replace(/^Sorry, only (\d+) available$/, 'Извините, доступно только $1 шт.')
+      .replace(/^Only (\d+) left$/, 'Осталось $1 шт.')
+      .replace(/^(\d+) PRODUCTS$/, '$1 ТОВАРОВ')
+      .replace(/^Order #?(\d+): (.+)$/, (_, id, status) => `Заказ №${id}: ${RU[status] || status}`)
+      .replace(/^Welcome, (.+)!$/, 'Добро пожаловать, $1!')
+      .replace(/^Order #(\d+) is placed!$/, 'Заказ №$1 оформлен!')
+      .replace(/^\((\d+) reviews\)$/, '($1 отзывов)');
+    return result;
+  }
+  return String(value);
+}
+
+function translateElement(root) {
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const nodes = [];
+  while (walker.nextNode()) nodes.push(walker.currentNode);
+  for (const node of nodes) {
+    const original = node.nodeValue;
+    const translated = translateText(original);
+    if (translated !== original) node.nodeValue = translated;
+  }
+  root.querySelectorAll?.('[placeholder], [title], [aria-label]').forEach((el) => {
+    for (const attr of ['placeholder', 'title', 'aria-label']) {
+      if (el.hasAttribute(attr)) el.setAttribute(attr, translateText(el.getAttribute(attr)));
+    }
+  });
+}
+
+function applyPreferences() {
+  document.documentElement.lang = preferences.language;
+  document.title = preferences.language === 'ru' ? 'QazMarket — Интернет-магазин' : 'QazMarket — Online Shop';
+  document.body.dataset.theme = preferences.theme;
+  if (preferences.language === 'en') {
+    const announcement = document.querySelector('.announcement');
+    const tagline = document.querySelector('.footer span');
+    if (announcement) announcement.innerHTML = 'Free delivery on orders over 50,000 ₸ <span>·</span> Made for everyday discoveries';
+    if (tagline) tagline.textContent = 'Thoughtful finds. Everyday value.';
+  }
+  const langButton = document.getElementById('languageToggle');
+  const themeButton = document.getElementById('themeToggle');
+  if (langButton) { langButton.textContent = preferences.language === 'en' ? 'RU' : 'EN'; langButton.title = preferences.language === 'en' ? 'Switch to Russian' : 'Switch to English'; }
+  if (themeButton) { themeButton.textContent = preferences.theme === 'light' ? '☾' : '☀'; themeButton.title = preferences.theme === 'light' ? 'Dark theme' : 'Light theme'; }
+  translateElement(document.body);
+}
+
+function initPreferences() {
+  applyPreferences();
+  document.getElementById('languageToggle')?.addEventListener('click', () => {
+    preferences.language = preferences.language === 'en' ? 'ru' : 'en';
+    localStorage.setItem('qm_language', preferences.language);
+    router();
+    applyPreferences();
+  });
+  document.getElementById('themeToggle')?.addEventListener('click', () => {
+    preferences.theme = preferences.theme === 'light' ? 'dark' : 'light';
+    localStorage.setItem('qm_theme', preferences.theme);
+    applyPreferences();
+  });
+  const observer = new MutationObserver((records) => {
+    for (const record of records) {
+      if (record.type === 'childList') record.addedNodes.forEach((node) => {
+        if (node.nodeType === Node.TEXT_NODE) node.nodeValue = translateText(node.nodeValue);
+        else if (node.nodeType === Node.ELEMENT_NODE) translateElement(node);
+      });
+    }
+  });
+  observer.observe(document.body, { childList: true, subtree: true });
+}
+
 // ---------------- state (saved in localStorage) ----------------
 function load(key) {
   try { return JSON.parse(localStorage.getItem(key)); } catch { return null; }
@@ -74,7 +343,7 @@ function esc(value) {
 }
 
 const money = (n) => Number(n).toLocaleString('en-US') + ' ₸';
-const date = (d) => new Date(d).toLocaleString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+const date = (d) => new Date(d).toLocaleString(preferences.language === 'ru' ? 'ru-RU' : 'en-GB', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 const pill = (status) => `<span class="pill st-${esc(status)}">${esc(String(status).replace('_', ' '))}</span>`;
 
 const stars = (r, count = 0) => {
@@ -101,7 +370,7 @@ let toastTimer;
 
 function toast(message, isError = false) {
   const t = document.getElementById('toast');
-  t.textContent = message;
+  t.textContent = translateText(message);
   t.className = 'toast show' + (isError ? ' err' : '');
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => (t.className = 'toast'), 3500);
@@ -121,7 +390,7 @@ async function api(path, { method = 'GET', body, admin = false } = {}) {
     else if (state.token) { logout(false); }
   }
 
-  if (!res.ok) throw new Error(data.error || 'Request failed');
+  if (!res.ok) throw new Error(translateText(data.error || 'Request failed'));
   return data;
 }
 
@@ -545,7 +814,7 @@ async function pageCheckout() {
       toast(`Order #${result.order_id} is placed!`);
       location.hash = '#/orders';
     } catch (ex) {
-      err.textContent = ex.message;
+      err.textContent = translateText(ex.message);
       btn.disabled = false;
       btn.textContent = 'Place order';
     }
@@ -775,7 +1044,7 @@ async function pageSupport() {
       location.hash = '#/support';
       pageSupport();
     } catch (e) {
-      document.getElementById('err').textContent = e.message;
+      document.getElementById('err').textContent = translateText(e.message);
     }
   };
 }
@@ -808,7 +1077,7 @@ function pageLogin() {
       toast(`Welcome, ${r.user.full_name}!`);
       location.hash = state.cart.length ? '#/checkout' : '#/';
     } catch (e) {
-      document.getElementById('err').textContent = e.message;
+      document.getElementById('err').textContent = translateText(e.message);
     }
   };
 
@@ -864,7 +1133,7 @@ function pageRegister() {
       toast('Account created!');
       location.hash = state.cart.length ? '#/checkout' : '#/';
     } catch (e) {
-      document.getElementById('err').textContent = e.message;
+      document.getElementById('err').textContent = translateText(e.message);
     }
   };
 }
@@ -893,7 +1162,7 @@ async function pageAdmin() {
         save('qm_admin', r.token);
         pageAdmin();
       } catch (e) {
-        document.getElementById('err').textContent = e.message;
+        document.getElementById('err').textContent = translateText(e.message);
       }
     };
 
@@ -1191,4 +1460,5 @@ async function router() {
 }
 
 window.addEventListener('hashchange', router);
+initPreferences();
 router();

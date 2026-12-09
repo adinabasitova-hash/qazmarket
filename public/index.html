@@ -7,11 +7,15 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="announcement">Free delivery on orders over 50,000 ₸ <span>·</span> Made for everyday discoveries</div>
+  <div class="announcement" data-i18n="announcement">Free delivery on orders over 50,000 ₸ <span>·</span> Made for everyday discoveries</div>
   <header class="topbar">
     <div class="topbar-inner">
       <a href="#/" class="logo"><span class="logo-mark">Q</span><span class="logo-word">QazMarket</span></a>
       <nav id="nav"></nav>
+      <div class="site-controls" aria-label="Display settings">
+        <button type="button" id="languageToggle" class="setting-btn" aria-label="Change language">RU</button>
+        <button type="button" id="themeToggle" class="setting-btn" aria-label="Change color theme">☾</button>
+      </div>
     </div>
   </header>
 
@@ -19,7 +23,7 @@
 
   <div id="toast" class="toast"></div>
 
-  <footer class="footer"><strong>QazMarket</strong><span>Thoughtful finds. Everyday value.</span><small>© 2026 QazMarket · Powered by Node.js, Express & PostgreSQL</small></footer>
+  <footer class="footer"><strong>QazMarket</strong><span data-i18n="footerTagline">Thoughtful finds. Everyday value.</span><small>© 2026 QazMarket · Powered by Node.js, Express & PostgreSQL</small></footer>
 
   <script src="app.js"></script>
 </body>

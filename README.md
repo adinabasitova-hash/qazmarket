@@ -191,3 +191,9 @@ TELEGRAM_ADMIN_CHAT_ID=твой chat id
 Без этих строк сайт работает, просто бот выключен (заказы Kaspi можно подтверждать в панели Staff).
 
 Для уже созданной базы один раз выполни `npm run db:kaspi` (данные не удаляются).
+
+## Interface language and appearance
+
+The storefront now includes header controls for **English / Русский** and **light / dark** appearance. The selected language and theme are saved in the browser (`localStorage`) and remain selected after refresh. The translations cover the storefront, product catalog and descriptions, cart, checkout, order history, support pages, staff dashboard, seeded demo reviews and common API validation messages. Product/customer-entered content is not automatically translated.
+
+These settings are frontend-only and do not require database migrations. When updating an existing deployment, replace the project files with this version and keep your existing `.env` file and database configuration unchanged.
