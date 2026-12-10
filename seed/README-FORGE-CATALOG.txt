@@ -4,8 +4,8 @@ This bundle replaces the original electronics catalog with 30 fictional FORGE At
 Sample prices are in KZT. Sample product reviews are fictional demo content, not verified customer feedback.
 
 Files changed:
-- db/seed.sql: six categories, one supplier/brand, 30 products and inventory
-- db/seed_orders.sql: updated demo order fixtures and sample reviews
+- seed/seed.sql: six categories, one supplier/brand, 30 products and inventory
+- seed/seed_orders.sql: updated demo order fixtures and sample reviews
 - db/setup.js: adds fictional demo reviewer accounts for the seeded reviews
 - public/app.js: sport category icons and product image URL mapping
 

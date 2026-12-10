@@ -1,4 +1,4 @@
-// 20 тестов для бэкенда QazMarket (Jest + Supertest).
+// Тесты для бэкенда QazMarket (Jest + Supertest).
 // Тесты написаны по тому, как фронтенд вызывает API.
 // ВАЖНО: поправь путь к app, если он другой.
 const request = require('supertest');
@@ -208,5 +208,115 @@ describe('Админ-панель', () => {
     ['product_id', 'qty_on_hand', 'qty_reserved', 'available'].forEach((field) =>
       expect(s).toHaveProperty(field)
     );
+  });
+});
+
+// ---------------- Товары в админке: CRUD (5) ----------------
+describe('Управление товарами', () => {
+  const sku = 'TEST-' + Date.now();
+  const form = { sku, name: 'Test Rope', name_ru: 'Тестовая скакалка', price: 1500, category_id: 5, supplier_id: 1, qty_on_hand: 7, reorder_level: 2 };
+  let id;
+
+  test('21. Создание: товар появляется в каталоге', async () => {
+    const res = await asAdmin(request(app).post('/api/admin/products')).send(form);
+    expect(res.statusCode).toBe(201);
+    id = res.body.product_id;
+    const product = await request(app).get('/api/products/' + id);
+    expect(product.body).toMatchObject({ name: 'Test Rope', price: 1500, available: 7 });
+  });
+
+  test('22. Повторный артикул и неверная цена отклоняются', async () => {
+    const same = await asAdmin(request(app).post('/api/admin/products')).send(form);
+    expect(same.statusCode).toBe(409);
+    const price = await asAdmin(request(app).post('/api/admin/products')).send({ ...form, sku: sku + 'X', price: -1 });
+    expect(price.statusCode).toBe(400);
+  });
+
+  test('23. Изменение: новая цена и остаток видны покупателю', async () => {
+    const res = await asAdmin(request(app).put('/api/admin/products/' + id)).send({ ...form, price: 1990, qty_on_hand: 3 });
+    expect(res.statusCode).toBe(200);
+    const product = await request(app).get('/api/products/' + id);
+    expect(product.body).toMatchObject({ price: 1990, available: 3 });
+  });
+
+  test('24. Удаление: товар без истории удаляется полностью', async () => {
+    const res = await asAdmin(request(app).delete('/api/admin/products/' + id));
+    expect(res.body.result).toBe('deleted');
+    expect((await request(app).get('/api/products/' + id)).statusCode).toBe(404);
+  });
+
+  test('25. Удаление: товар с заказами только скрывается, заказ не ломается', async () => {
+    const list = await asAdmin(request(app).get('/api/admin/products'));
+    const sold = list.body.products.find((p) => p.product_id === 15); // есть в демо-заказе №1
+    try {
+      const res = await asAdmin(request(app).delete('/api/admin/products/15'));
+      expect(res.body.result).toBe('hidden');
+      const orders = await asCustomer(request(app).get('/api/orders'));
+      expect(orders.body.some((o) => o.items.some((i) => i.product_id === 15))).toBe(true);
+    } finally {
+      await asAdmin(request(app).put('/api/admin/products/15')).send({ ...sold, is_active: true });
+    }
+  });
+});
+
+// ---------------- Роли сотрудников (3) ----------------
+describe('Роли', () => {
+  const as = async (email) => {
+    const res = await request(app).post('/api/auth/admin-login').send({ email, password: 'staff1234' });
+    return (path) => request(app).get('/api/admin' + path).set('Authorization', 'Bearer ' + res.body.token);
+  };
+
+  test.each([
+    ['sales@qazmarket.kz', ['/orders', '/products'], ['/inventory', '/tickets']],
+    ['warehouse@qazmarket.kz', ['/orders', '/inventory', '/purchase-orders'], ['/products', '/tickets']],
+    ['support@qazmarket.kz', ['/tickets'], ['/orders', '/products', '/inventory']],
+    ['finance@qazmarket.kz', ['/orders', '/stats'], ['/products', '/inventory', '/tickets']],
+  ])('26. %s видит только свои разделы', async (email, open, closed) => {
+    const get = await as(email);
+    for (const path of open) expect((await get(path)).statusCode).toBe(200);
+    for (const path of closed) expect((await get(path)).statusCode).toBe(403);
+  });
+
+  test('27. Финансы не могут менять статус заказа', async () => {
+    const login = await request(app).post('/api/auth/admin-login').send({ email: 'finance@qazmarket.kz', password: 'staff1234' });
+    const res = await request(app).patch('/api/admin/orders/3/status').set('Authorization', 'Bearer ' + login.body.token).send({ status: 'packed' });
+    expect(res.statusCode).toBe(403);
+  });
+
+  test('28. Токен покупателя и пароль сотрудника не открывают админку', async () => {
+    expect((await asCustomer(request(app).get('/api/admin/products'))).statusCode).toBe(401);
+    const res = await request(app).post('/api/auth/admin-login').send({ email: 'admin@qazmarket.kz', password: 'staff1234' });
+    expect(res.statusCode).toBe(401);
+  });
+});
+
+// ---------------- Поиск (4) ----------------
+describe('Поиск', () => {
+  const ids = async (q) => (await request(app).get('/api/products').query({ q })).body.map((p) => p.product_id);
+
+  test('29. Товар находится на английском, русском и по артикулу', async () => {
+    expect(await ids('shaker')).toContain(15);
+    expect(await ids('Шейкер')).toContain(15);
+    expect(await ids('acc-shaker')).toContain(15);
+  });
+
+  test('30. Символ % ищется как текст, а не как шаблон', async () => {
+    expect(await ids('%')).toEqual([]);
+  });
+
+  test('31. Поиск находит категории на двух языках', async () => {
+    for (const q of ['hydration', 'гидратация']) {
+      const res = await request(app).get('/api/search').query({ q });
+      expect(res.body.categories.map((c) => c.name)).toEqual(['Hydration']);
+    }
+  });
+
+  test('32. Заказы находит только их владелец', async () => {
+    const mine = await asCustomer(request(app).get('/api/search').query({ q: 'QZ100001KZ' }));
+    expect(mine.body.orders.map((o) => o.order_id)).toEqual([1]);
+    const foreign = await asCustomer(request(app).get('/api/search').query({ q: 'QZ100002KZ' }));
+    expect(foreign.body.orders).toEqual([]);
+    const guest = await request(app).get('/api/search').query({ q: 'QZ100001KZ' });
+    expect(guest.body.orders).toEqual([]);
   });
 });

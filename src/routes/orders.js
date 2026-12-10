@@ -127,7 +127,7 @@ router.get('/', ah(async (req, res) => {
             pay.method, pay.status AS payment_status,
             d.tracking_number, d.status AS delivery_status, dp.name AS courier,
             COALESCE(json_agg(json_build_object(
-              'product_id', oi.product_id, 'name', p.name,
+              'product_id', oi.product_id, 'name', p.name, 'name_ru', p.name_ru,
               'quantity', oi.quantity, 'unit_price', oi.unit_price) ORDER BY oi.product_id), '[]') AS items
        FROM orders o
        JOIN addresses a USING (address_id)
