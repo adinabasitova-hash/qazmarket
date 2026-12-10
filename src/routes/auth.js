@@ -71,7 +71,9 @@ router.post('/admin-login', ah(async (req, res) => {
       return res.json({ token: createSession({ type: 'staff', role: e.role, name: e.full_name }), role: e.role });
     }
   }
-  if ((req.body.password || '') !== (process.env.ADMIN_PASSWORD || 'admin123')) {
+  // the admin password lives only in .env (ADMIN_PASSWORD); without it the admin login is off
+  const adminPassword = process.env.ADMIN_PASSWORD;
+  if (!adminPassword || (req.body.password || '') !== adminPassword) {
     return res.status(401).json({ error: 'Wrong staff password' });
   }
   res.json({ token: createSession({ type: 'staff', role: 'admin', name: 'Admin' }), role: 'admin' });

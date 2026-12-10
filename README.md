@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | **Course** | Introduction to Information Systems |
-| **Lecture time** | 13:00–14:00 |
-| **Group number and name** | Practice group Thursday 13:00–14:00, Online Shop |
+| **Lecture time** | Monday 11:00–13:00 |
+| **Group number and name** | Online Shop (practice: Thursday 13:00–14:00) |
 | **Team number** | 1 |
 | **Project name** | QazMarket (Online Shop) |
 
@@ -13,7 +13,7 @@
 | 25B152273 | [adinabasitova-hash](https://github.com/adinabasitova-hash) | First version of the shop, database, category filter, API tests 1–20 |
 | 25B150359 | [BaltinMiras](https://github.com/BaltinMiras) | Sports catalog, English / Russian interface, light and dark theme |
 | 25B031968 | [yerzhastaltus-star](https://github.com/yerzhastaltus-star) | Kaspi payment page and Telegram bot |
-| 25B032137 | [TulegenovAmir](https://github.com/TulegenovAmir) | Home page: navigation to the catalog |
+| 25B032137 | [TulegenovAmir](https://github.com/TulegenovAmir) | **Team lead.** First marketplace version, home page navigation to the catalog |
 | 25B152272 | [darkhanerlan8-hash](https://github.com/darkhanerlan8-hash) | Product management, staff roles, two-language search, tests 21–32, documentation (with AI, see [AI_USAGE.md](AI_USAGE.md)) |
 
 ## What the system does
@@ -124,7 +124,7 @@ npm start                 # запустить сайт
 |---|---|---|
 | Покупатель | demo@qazmarket.kz | demo1234 |
 | Второй покупатель | daniyar@qazmarket.kz | demo1234 |
-| Администратор (вкладка **Staff**) | почту оставить пустой | admin123 |
+| Администратор (вкладка **Staff**) | почту оставить пустой | значение `ADMIN_PASSWORD` из `.env` (в `.env.example` демо-пароль) |
 | Менеджер по продажам | sales@qazmarket.kz | staff1234 |
 | Склад | warehouse@qazmarket.kz | staff1234 |
 | Поддержка | support@qazmarket.kz | staff1234 |

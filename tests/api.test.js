@@ -16,7 +16,7 @@ beforeAll(async () => {
 
   const admin = await request(app)
     .post('/api/auth/admin-login')
-    .send({ password: 'admin123' });
+    .send({ password: process.env.ADMIN_PASSWORD });
   adminToken = admin.body.token;
 
   const products = await request(app).get('/api/products');

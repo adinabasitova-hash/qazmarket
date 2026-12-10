@@ -52,7 +52,7 @@ async function run() {
     console.log(`\nDone! products: ${rows[0].products}, orders: ${rows[0].orders}, customers: ${rows[0].customers}`);
     console.log('Customer login: demo@qazmarket.kz / demo1234');
     console.log('Staff login:    sales@ / warehouse@ / support@ / finance@qazmarket.kz / staff1234');
-    console.log(`Admin password: ${process.env.ADMIN_PASSWORD || 'admin123'}`);
+    console.log(process.env.ADMIN_PASSWORD ? 'Admin password: the ADMIN_PASSWORD value from .env' : 'Set ADMIN_PASSWORD in .env to turn on the admin login');
   } finally {
     client.release();
     await pool.end();

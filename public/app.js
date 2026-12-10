@@ -1254,7 +1254,7 @@ async function pageAdmin() {
         <h1>Staff login</h1>
         <p class="muted small">For shop employees: sales, warehouse, support, finance.</p>
         <label>Staff email (empty for admin)</label><input id="aemail" type="email" placeholder="warehouse@qazmarket.kz">
-        <label>Staff password</label><input id="apass" type="password" placeholder="admin123">
+        <label>Staff password</label><input id="apass" type="password" placeholder="Password">
         <button class="btn btn-block" id="go" style="margin-top:16px">Enter</button>
         <div class="error" id="err"></div>
       </div>
