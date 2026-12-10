@@ -392,7 +392,7 @@ function esc(value) {
 
 const money = (n) => Number(n).toLocaleString('en-US') + ' ₸';
 const date = (d) => new Date(d).toLocaleString(preferences.language === 'ru' ? 'ru-RU' : 'en-GB', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-const pill = (status) => `<span class="pill st-${esc(status)}">${esc(String(status).replace('_', ' '))}</span>`;
+const pill = (status) => `<span class="pill st-${esc(status)}">${esc(String(status).replaceAll('_', ' '))}</span>`;
 
 const stars = (r, count = 0) => {
   if (!r) return '<span class="muted small">No ratings yet</span>';
