@@ -20,7 +20,13 @@ Every member describes their own work. Write only what is true for you.
 
 TODO: each member adds a section with the same rows (tool, what for, what was checked or changed). If you did not use AI, write that.
 
-- adinabasitova-hash: TODO
+- ## adinabasitova-hash
+
+| | |
+|---|---|
+| **Tool** | Claude (Anthropic) |
+| **What for** | Structure of the catalog filters and the order status logic, a first draft of the API tests, help with the Render deploy (SSL errors) and the Kaspi/Telegram flow, the hard-coded admin password fix |
+| **Checked or changed by me** | Tested every filter and order status by hand and in pgAdmin; moved the rating filter to HAVING and put status changes inside a transaction; rewrote the tests for our real API and ran them until all passed; ran the database migration and set the environment variables on Render myself |
 - BaltinMiras: TODO
 - TulegenovAmir: TODO
 - yerzhastaltus-star: TODO
