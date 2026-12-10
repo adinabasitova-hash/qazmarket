@@ -446,3 +446,5 @@ body[data-theme="dark"] .pill.st-delivered { color: #8fe0b5; }
 body[data-theme="dark"] #nav a.active,
 body[data-theme="dark"] #nav a[href="#/cart"] { background: #263448; color: var(--ink); }
 body:not([data-theme="dark"]) .btn-danger { background: #fdecea; color: #b3261e; border-color: #f3c9c5; }
+/* dark theme: form labels were dark on dark */
+body[data-theme="dark"] label { color: var(--ink); }
