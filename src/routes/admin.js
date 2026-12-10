@@ -1,10 +1,19 @@
 // Staff panel API: orders, stock, suppliers, support
 const router = require('express').Router();
 const pool = require('../db');
-const { ah, httpError, requireAdmin } = require('../helpers');
+const { ah, httpError, requireStaff, allow } = require('../helpers');
 const { FLOW, changeStatus } = require('../orderService');
 
-router.use(requireAdmin);
+router.use(requireStaff);
+
+// who can open what (admin can do everything)
+router.use('/products', allow('sales_manager'), require('./adminProducts'));
+router.use('/inventory', allow('warehouse'));
+router.use('/purchase-orders', allow('warehouse'));
+router.use('/tickets', allow('support'));
+router.use('/orders', allow('sales_manager', 'warehouse', 'finance'));
+router.use('/delivery-partners', allow('sales_manager', 'warehouse', 'finance'));
+const canChangeOrders = allow('sales_manager', 'warehouse'); // finance only looks at orders
 
 // run a function inside BEGIN ... COMMIT
 async function inTransaction(fn) {
@@ -39,6 +48,8 @@ router.get('/stats', ah(async (req, res) => {
       GROUP BY p.name ORDER BY sold DESC LIMIT 5`
   );
   res.json({
+    role: req.staff.role,
+    name: req.staff.name,
     orders: Object.fromEntries(byStatus.rows.map((r) => [r.status, r.n])),
     revenue: money.rows[0].revenue,
     revenue_today: money.rows[0].today,
@@ -63,11 +74,12 @@ router.get('/orders', ah(async (req, res) => {
        LEFT JOIN deliveries d ON d.order_id = o.order_id
       ORDER BY o.order_date DESC`
   );
-  res.json(rows.map((o) => ({ ...o, next: FLOW[o.status] })));
+  const readOnly = req.staff.role === 'finance';
+  res.json(rows.map((o) => ({ ...o, next: readOnly ? [] : FLOW[o.status] })));
 }));
 
 // PATCH /api/admin/orders/:id/status   body: { status, partner_id }
-router.patch('/orders/:id/status', ah(async (req, res) => {
+router.patch('/orders/:id/status', canChangeOrders, ah(async (req, res) => {
   await inTransaction((client) =>
     changeStatus(client, Number(req.params.id), req.body.status, { partnerId: Number(req.body.partner_id) || null })
   );

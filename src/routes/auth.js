@@ -57,12 +57,24 @@ router.post('/login', ah(async (req, res) => {
   res.json({ token, user: publicCustomer(rows[0]) });
 }));
 
-// POST /api/auth/admin-login  (staff panel)
+// POST /api/auth/admin-login  (staff panel)   body: { email, password }
+// Employee email -> own password and own role. Empty email or the admin's email -> ADMIN_PASSWORD, role admin.
 router.post('/admin-login', ah(async (req, res) => {
+  const email = String(req.body.email || '').trim().toLowerCase();
+  if (email) {
+    const { rows: [e] } = await pool.query('SELECT full_name, role, password_hash FROM employees WHERE email = $1', [email]);
+    if (!e) return res.status(401).json({ error: 'Wrong email or password' });
+    if (e.role !== 'admin') {
+      if (!e.password_hash || !(await bcrypt.compare(String(req.body.password || ''), e.password_hash))) {
+        return res.status(401).json({ error: 'Wrong email or password' });
+      }
+      return res.json({ token: createSession({ type: 'staff', role: e.role, name: e.full_name }), role: e.role });
+    }
+  }
   if ((req.body.password || '') !== (process.env.ADMIN_PASSWORD || 'admin123')) {
     return res.status(401).json({ error: 'Wrong staff password' });
   }
-  res.json({ token: createSession({ type: 'admin' }) });
+  res.json({ token: createSession({ type: 'staff', role: 'admin', name: 'Admin' }), role: 'admin' });
 }));
 
 // GET /api/auth/me  -> profile + saved addresses

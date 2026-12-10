@@ -168,7 +168,34 @@ const RU = {
   'Wrist wraps feel secure without being too stiff.': 'Кистевые бинты хорошо фиксируют запястья и не слишком жёсткие.',
   'Good fit and comfortable during leg workouts.': 'Хорошо сидят и удобны во время тренировки ног.',
   'Straps are easy to fasten and feel sturdy.': 'Лямки легко закрепляются и кажутся прочными.',
-  'Adjustable vest fits well for walks and bodyweight training.': 'Регулируемый жилет хорошо подходит для прогулок и тренировок с собственным весом.'
+  'Adjustable vest fits well for walks and bodyweight training.': 'Регулируемый жилет хорошо подходит для прогулок и тренировок с собственным весом.',
+  // product management, staff roles, search
+  'Products': 'Товары', 'Add product': 'Добавить товар', 'Edit product': 'Изменить товар', 'New product': 'Новый товар',
+  'Edit': 'Изменить', 'Delete': 'Удалить', 'Save': 'Сохранить', 'Close': 'Закрыть', 'Price': 'Цена', 'Price, ₸': 'Цена, ₸', 'Category': 'Категория',
+  'Name (English)': 'Название (английский)', 'Name (Russian)': 'Название (русский)',
+  'Description (English)': 'Описание (английский)', 'Description (Russian)': 'Описание (русский)', 'Image link': 'Ссылка на изображение',
+  'SKU': 'Артикул', 'Visible in the catalog': 'Показывать в каталоге', 'visible': 'виден', 'hidden': 'скрыт',
+  'Find by name or SKU': 'Найти по названию или артикулу', 'No products found': 'Товары не найдены',
+  'Product saved': 'Товар сохранён', 'Product deleted': 'Товар удалён',
+  'This product has orders or reviews, so it was hidden from the catalog': 'У товара есть заказы или отзывы, поэтому он скрыт из каталога',
+  'SKU and name are required': 'Укажите артикул и название', 'SKU or name is too long': 'Слишком длинный артикул или название',
+  'Price must be a positive number': 'Цена должна быть больше нуля', 'Stock must be a whole number, 0 or more': 'Остаток должен быть целым числом от 0',
+  'Choose a category and a supplier': 'Выберите категорию и поставщика',
+  'Image must be a link that starts with http:// or https://': 'Изображение должно быть ссылкой, которая начинается с http:// или https://',
+  'A product with this SKU already exists': 'Товар с таким артикулом уже есть', 'Stock cannot be lower than the reserved quantity': 'Остаток не может быть меньше зарезервированного количества',
+  'Product not found': 'Товар не найден', 'Your role has no access to this section': 'У вашей роли нет доступа к этому разделу',
+  'Staff login required': 'Войдите как сотрудник', 'Please log in': 'Войдите в аккаунт',
+  'Staff email (empty for admin)': 'Почта сотрудника (пусто для администратора)',
+  'admin': 'администратор', 'sales manager': 'менеджер по продажам', 'warehouse': 'склад', 'support': 'поддержка', 'finance': 'финансы',
+  'Categories': 'Категории', 'My orders with this text': 'Мои заказы по запросу', 'Any rating': 'Любой рейтинг', 'Rating': 'Рейтинг',
+  '4★ and higher': 'от 4★', '4.5★ and higher': 'от 4,5★',
+  // texts that were still in English in the Russian version
+  'Email *': 'Электронная почта *', 'Comment': 'Комментарий', 'open': 'открыто', 'question': 'вопрос', 'complaint': 'жалоба', 'return': 'возврат',
+  'refunded': 'возвращено', 'ordered': 'заказано', 'received': 'получено', 'Demo account:': 'Демо-аккаунт:',
+  'Demo payment: any 16 digits are approved. A card ending in': 'Демо-оплата: подходят любые 16 цифр. Карта, которая заканчивается на',
+  'is declined.': 'отклоняется.', '© 2026 QazMarket · Powered by Node.js, Express & PostgreSQL': '© 2026 QazMarket · Работает на Node.js, Express и PostgreSQL',
+  'Change language': 'Сменить язык', 'Change color theme': 'Сменить тему', 'Display settings': 'Настройки отображения',
+  'Quantity must be a positive number': 'Количество должно быть положительным числом'
 };
 
 const EN = {
@@ -190,30 +217,69 @@ const EN = {
   'решено': 'resolved', 'закрыто': 'closed', 'ожидает': 'pending', 'успешно': 'success', 'ошибка': 'failed'
 };
 
+// Translates one piece of text. Spaces around it stay the same.
 function translateText(value) {
-  const dictionary = preferences.language === 'ru' ? RU : EN;
-  const trimmed = String(value).trim();
-  if (dictionary[trimmed]) return String(value).replace(trimmed, dictionary[trimmed]);
-  if (preferences.language === 'ru') {
-    let result = String(value);
-    result = result.replace(/^Added to cart: /, 'Добавлено в корзину: ')
-      .replace(/^Order #(\d+)$/, 'Заказ №$1')
-      .replace(/^Review /, 'Оставить отзыв: ')
-      .replace(/^Payment: /, 'Оплата: ')
-      .replace(/^Address: /, 'Адрес: ')
-      .replace(/^Courier: /, 'Курьер: ')
-      .replace(/^Tracking /, 'Отслеживание: ')
-      .replace(/^revenue \(today /, 'выручка (сегодня ')
-      .replace(/^Sorry, only (\d+) available$/, 'Извините, доступно только $1 шт.')
-      .replace(/^Only (\d+) left$/, 'Осталось $1 шт.')
-      .replace(/^(\d+) PRODUCTS$/, '$1 ТОВАРОВ')
-      .replace(/^Order #?(\d+): (.+)$/, (_, id, status) => `Заказ №${id}: ${RU[status] || status}`)
-      .replace(/^Welcome, (.+)!$/, 'Добро пожаловать, $1!')
-      .replace(/^Order #(\d+) is placed!$/, 'Заказ №$1 оформлен!')
-      .replace(/^\((\d+) reviews\)$/, '($1 отзывов)');
-    return result;
+  const original = String(value);
+  const core = original.trim();
+  if (!core) return original;
+  const translated = preferences.language === 'ru' ? toRussian(core) : (EN[core] || core);
+  return translated === core ? original : original.replace(core, () => translated);
+}
+
+// texts with a number or a name inside: [pattern, how to build the Russian text]
+const RU_PATTERNS = [
+  [/^Added to cart: (.+)$/, (name) => `Добавлено в корзину: ${toRussian(name)}`],
+  [/^Order #(\d+)$/, (id) => `Заказ №${id}`],
+  [/^Order #?(\d+): (.+)$/, (id, status) => `Заказ №${id}: ${toRussian(status)}`],
+  [/^Order #(\d+) is placed!$/, (id) => `Заказ №${id} оформлен!`],
+  [/^Review (.+)$/, (name) => `Оставить отзыв: ${toRussian(name)}`],
+  [/^Payment: ?(.*)$/, (method) => `Оплата: ${toRussian(method)}`],
+  [/^Address: (.+)$/, (address) => `Адрес: ${toRussian(address)}`],
+  [/^Courier: (.+), tracking$/, (name) => `Курьер: ${name}, отслеживание`],
+  [/^Tracking (.+)$/, (number) => `Отслеживание: ${number}`],
+  [/^(.+), apt (.+)$/, (address, flat) => `${address}, кв. ${flat}`],
+  [/^revenue \(today (.+)\)$/, (sum) => `выручка (сегодня ${sum})`],
+  [/^(?:Sorry, only|Only) (\d+) available$/, (n) => `Доступно только ${n} шт.`],
+  [/^Only (\d+) left$/, (n) => `Осталось ${n} шт.`],
+  [/^In stock: (\d+)$/, (n) => `В наличии: ${n}`],
+  [/^(\d+) PRODUCTS$/, (n) => `ТОВАРОВ: ${n}`],
+  [/^\((\d+) reviews\)$/, (n) => `(отзывов: ${n})`],
+  [/^Welcome, (.+)!$/, (name) => `Добро пожаловать, ${name}!`],
+  [/^([\d,.]+ ₸) each$/, (price) => `${price} за шт.`],
+  [/^SKU (.+)$/, (sku) => `Артикул ${sku}`],
+  [/^(\d+) days$/, (n) => `${n} дн.`],
+  [/^(.+) \(~(\d+) d\)$/, (name, n) => `${name} (~${n} дн.)`],
+  [/^Delete "(.+)"\?$/, (name) => `Удалить «${toRussian(name)}»?`],
+  [/^Not enough stock: (.+)$/, (list) => `Недостаточно товара: ${list.replace(/\(available (\d+)\)/g, '(доступно $1)')}`],
+  [/^(.+) ([x×] ?\d+)$/, (name, quantity) => `${toRussian(name)} ${quantity}`], // "Protein Bar × 2"
+];
+
+function toRussian(source) {
+  const text = source.replace(/\s+/g, ' '); // line breaks from the HTML templates
+  if (Object.hasOwn(RU, text)) return RU[text];
+  if (/ x\d+, /.test(text)) return text.split(/(?<= x\d+), /).map(toRussian).join(', '); // list of items in an order
+  // "Category · SKU 123", "Address · Courier": translate every part
+  if (text.includes(' · ')) return text.split(' · ').map(toRussian).join(' · ');
+  if (/^· | ·$/.test(text)) return text.replace(/[^·]+/, (part) => part.replace(part.trim(), () => toRussian(part.trim())));
+  for (const [pattern, build] of RU_PATTERNS) {
+    const match = text.match(pattern);
+    if (match) return build(...match.slice(1));
   }
-  return String(value);
+  // icon before or after the text: "🥤 Hydration", "← Back to catalog", "Discover the collection ↗"
+  const icon = text.match(/^([^\p{L}\p{N}("#]+ )?(.+?)( [^\p{L}\p{N})"]+)?$/u);
+  if (icon && (icon[1] || icon[3])) return (icon[1] || '') + toRussian(icon[2]) + (icon[3] || '');
+  return text;
+}
+
+// Products and categories have Russian names in the database (name_ru ...).
+// Remember them when they arrive from the API, so products added in the staff panel are translated too.
+function rememberTranslations(data) {
+  if (Array.isArray(data)) return data.forEach(rememberTranslations);
+  if (!data || typeof data !== 'object') return;
+  for (const key of ['name', 'description', 'category']) {
+    if (data[key] && data[key + '_ru']) RU[data[key]] = data[key + '_ru'];
+  }
+  Object.values(data).forEach((v) => { if (v && typeof v === 'object') rememberTranslations(v); });
 }
 
 function translateElement(root) {
@@ -241,6 +307,8 @@ function applyPreferences() {
     const tagline = document.querySelector('.footer span');
     if (announcement) announcement.innerHTML = 'Free delivery on orders over 50,000 ₸ <span>·</span> Made for everyday discoveries';
     if (tagline) tagline.textContent = 'Thoughtful finds. Everyday value.';
+    const copyright = document.querySelector('.footer small');
+    if (copyright) copyright.textContent = '© 2026 QazMarket · Powered by Node.js, Express & PostgreSQL';
   }
   const langButton = document.getElementById('languageToggle');
   const themeButton = document.getElementById('themeToggle');
@@ -335,7 +403,10 @@ const PRODUCT_IMAGES = {
   30: 'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=900&q=85'
 };
 
-const productImage = (productId) => PRODUCT_IMAGES[Number(productId)] || PRODUCT_IMAGES[1];
+// own picture from the staff panel -> demo picture -> neutral placeholder
+const NO_IMAGE = 'data:image/svg+xml,' + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 60"><rect width="90" height="60" fill="#e8ebe7"/><path d="M35 24l10-5 10 5v13l-10 5-10-5zM35 24l10 5 10-5M45 29v13" fill="none" stroke="#8a968d" stroke-width="1.5"/></svg>');
+const productImage = (p) => esc(p.image_url || PRODUCT_IMAGES[p.product_id] || NO_IMAGE);
 
 function esc(value) {
   return String(value ?? '').replace(/[&<>"']/g, (ch) =>
@@ -391,6 +462,7 @@ async function api(path, { method = 'GET', body, admin = false } = {}) {
   }
 
   if (!res.ok) throw new Error(translateText(data.error || 'Request failed'));
+  rememberTranslations(data);
   return data;
 }
 
@@ -409,7 +481,7 @@ function addToCart(p, quantity = 1) {
   }
 
   if (item) item.quantity += quantity;
-  else state.cart.push({ product_id: p.product_id, name: p.name, price: p.price, category_id: p.category_id, quantity, available: p.available });
+  else state.cart.push({ product_id: p.product_id, name: p.name, price: p.price, category_id: p.category_id, image_url: p.image_url, quantity, available: p.available });
 
   saveCart();
   toast(`Added to cart: ${p.name}`);
@@ -481,7 +553,11 @@ async function pageCatalog() {
     <div class="toolbar">
       <div class="search-wrap"><span>⌕</span><input id="search" placeholder="Search products, brands and more…" value="${esc(state.filter.q)}"></div>
       <label class="sort-wrap"><span>Sort by</span><select id="sort"><option value="featured">Featured</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option><option value="name">Name: A to Z</option></select></label>
+      <label class="sort-wrap"><span>Rating</span><select id="minRating">
+        ${[['', 'Any rating'], ['4', '4★ and higher'], ['4.5', '4.5★ and higher']].map(([v, t]) => `<option value="${v}" ${state.filter.minRating === v ? 'selected' : ''}>${t}</option>`).join('')}
+      </select></label>
     </div>
+    <div id="searchExtra"></div>
     <div class="catalog-meta"><span id="result-count">Loading products…</span><span>FREE DELIVERY ON SELECT ORDERS</span></div>
     <div class="chips" id="chips">
       <button class="chip ${state.filter.category === '' ? 'active' : ''}" data-cat="">All</button>
@@ -497,7 +573,7 @@ async function pageCatalog() {
   let typingTimer;
   document.getElementById('search').addEventListener('input', (e) => {
     clearTimeout(typingTimer);
-    typingTimer = setTimeout(() => { state.filter.q = e.target.value.trim(); loadProducts(); }, 300);
+    typingTimer = setTimeout(() => { state.filter.q = e.target.value.trim(); loadProducts(); loadSearchExtra(); }, 300);
   });
   document.getElementById('chips').addEventListener('click', (e) => {
     const chip = e.target.closest('.chip');
@@ -507,7 +583,35 @@ async function pageCatalog() {
     loadProducts();
   });
   document.getElementById('sort').addEventListener('change', loadProducts);
-  await loadProducts();
+  document.getElementById('minRating').addEventListener('change', (e) => { state.filter.minRating = e.target.value; loadProducts(); });
+  document.getElementById('searchExtra').addEventListener('click', (e) => {
+    const found = e.target.closest('button[data-found-cat]');
+    if (!found) return;
+    // open the whole category instead of the text search
+    state.filter.q = '';
+    document.getElementById('search').value = '';
+    document.getElementById('searchExtra').innerHTML = '';
+    document.querySelector(`.chip[data-cat="${found.dataset.foundCat}"]`)?.click();
+  });
+  await Promise.all([loadProducts(), loadSearchExtra()]);
+}
+
+// The search looks in three places: products (the grid below), categories and the customer's own orders
+async function loadSearchExtra() {
+  const q = state.filter.q;
+  const box = document.getElementById('searchExtra');
+  const { categories, orders } = q ? await api('/search?' + new URLSearchParams({ q })) : { categories: [], orders: [] };
+  if (q !== state.filter.q || !box) return; // the customer already typed something else
+
+  box.innerHTML = !categories.length && !orders.length ? '' : `
+    <div class="card search-extra">
+      ${categories.length ? `<div><b class="small">Categories</b><div class="row">
+        ${categories.map((c) => `<button class="btn btn-sm btn-light" data-found-cat="${c.category_id}"><span>${esc(c.name)}</span> (${c.products})</button>`).join('')}
+      </div></div>` : ''}
+      ${orders.length ? `<div><b class="small">My orders with this text</b><div class="row">
+        ${orders.map((o) => `<a class="btn btn-sm btn-light" href="#/orders"><span>Order #${o.order_id}</span> ${pill(o.status)} ${money(o.total_amount)}</a>`).join('')}
+      </div></div>` : ''}
+    </div>`;
 }
 
 async function loadProducts() {
@@ -515,22 +619,26 @@ async function loadProducts() {
   const params = new URLSearchParams();
   if (state.filter.q) params.set('q', state.filter.q);
   if (state.filter.category) params.set('category', state.filter.category);
-  let products = await api('/products?' + params);
+  if (state.filter.minRating) params.set('minRating', state.filter.minRating);
+  const request = params.toString();
+  loadProducts.last = request;
+  const products = await api('/products?' + request);
+  if (loadProducts.last !== request || !box) return; // an older answer came after a newer one
   const sort = document.getElementById('sort')?.value || 'featured';
   if (sort === 'price-low') products.sort((a, b) => Number(a.price) - Number(b.price));
   if (sort === 'price-high') products.sort((a, b) => Number(b.price) - Number(a.price));
-  if (sort === 'name') products.sort((a, b) => a.name.localeCompare(b.name));
+  if (sort === 'name') products.sort((a, b) => translateText(a.name).localeCompare(translateText(b.name)));
   const count = document.getElementById('result-count');
   if (count) count.textContent = `${products.length} PRODUCTS`;
 
   if (!products.length) { box.innerHTML = '<div class="empty">Nothing found. Try another search.</div>'; return; }
   box.innerHTML = products.map((p) => `
     <article class="product">
-      <a class="thumb c${p.category_id}" href="#/product/${p.product_id}"><img src="${productImage(p.product_id)}" alt="${esc(p.name)}" loading="lazy"><span class="product-tag">${p.available > 0 ? 'AVAILABLE NOW' : 'SOLD OUT'}</span><span class="quick-view">View details ↗</span></a>
+      <a class="thumb c${p.category_id}" href="#/product/${p.product_id}"><img src="${productImage(p)}" alt="${esc(p.name)}" loading="lazy"><span class="product-tag">${p.available > 0 ? 'AVAILABLE NOW' : 'SOLD OUT'}</span><span class="quick-view">View details ↗</span></a>
       <div class="product-body">
         <div class="product-category">${esc(p.category || 'QAZMARKET PICKS')}</div>
         <a class="product-name" href="#/product/${p.product_id}">${esc(p.name)}</a>
-        <div class="product-buy-row"><span class="price">${money(p.price)}</span>${stars(p.rating)}</div>
+        <div class="product-buy-row"><span class="price">${money(p.price)}</span>${stars(p.rating, p.reviews_count)}</div>
         <div class="product-stock">${stockText(p.available)}</div>
         <button class="btn btn-block" data-id="${p.product_id}" ${p.available <= 0 ? 'disabled' : ''}>
           ${p.available <= 0 ? 'Out of stock' : 'Add to cart'}</button>
@@ -552,13 +660,13 @@ async function pageProduct(id) {
   $app.innerHTML = `
     <p><a href="#/" class="muted small">← Back to catalog</a></p>
     <div class="product-page">
-      <div class="thumb c${p.category_id}"><img src="${productImage(p.product_id)}" alt="${esc(p.name)}"></div>
+      <div class="thumb c${p.category_id}"><img src="${productImage(p)}" alt="${esc(p.name)}"></div>
       <div>
         <div class="muted small">${esc(p.category)} · SKU ${esc(p.sku)}</div>
         <h1>${esc(p.name)}</h1>
         <div class="row">
           <span class="price" style="font-size:26px">${money(p.price)}</span>
-          ${p.rating ? `${stars(p.rating)} <span class="muted small">(${p.reviews_count} reviews)</span>` : ''}
+          ${p.rating ? `${stars(p.rating, p.reviews_count)}` : ''}
         </div>
         <p>${esc(p.description)}</p>
         <p>${stockText(p.available)}</p>
@@ -650,7 +758,7 @@ function pageCart() {
         ${state.cart.map((i, idx) => `
           <div class="cart-item">
             <div class="thumb c${i.category_id}">
-              <img src="${productImage(i.product_id)}" alt="${esc(i.name)}">
+              <img src="${productImage(i)}" alt="${esc(i.name)}">
             </div>
             <div style="flex:1">
               <a href="#/product/${i.product_id}" class="product-name">${esc(i.name)}</a>
@@ -1145,6 +1253,7 @@ async function pageAdmin() {
       <div class="card form">
         <h1>Staff login</h1>
         <p class="muted small">For shop employees: sales, warehouse, support, finance.</p>
+        <label>Staff email (empty for admin)</label><input id="aemail" type="email" placeholder="warehouse@qazmarket.kz">
         <label>Staff password</label><input id="apass" type="password" placeholder="admin123">
         <button class="btn btn-block" id="go" style="margin-top:16px">Enter</button>
         <div class="error" id="err"></div>
@@ -1155,7 +1264,7 @@ async function pageAdmin() {
       try {
         const r = await api('/auth/admin-login', {
           method: 'POST',
-          body: { password: document.getElementById('apass').value }
+          body: { email: document.getElementById('aemail').value, password: document.getElementById('apass').value }
         });
 
         state.adminToken = r.token;
@@ -1176,11 +1285,20 @@ async function pageAdmin() {
 
   const stats = await api('/admin/stats', { admin: true });
   const o = stats.orders;
-  const tabs = [['orders', 'Orders'], ['stock', 'Stock & suppliers'], ['tickets', 'Support tickets']];
+  // the server checks the role again on every request; here we only hide what the role cannot open
+  const tabs = [
+    ['orders', 'Orders', ['sales_manager', 'warehouse', 'finance']],
+    ['products', 'Products', ['sales_manager']],
+    ['stock', 'Stock & suppliers', ['warehouse']],
+    ['tickets', 'Support tickets', ['support']],
+  ].filter(([, , roles]) => stats.role === 'admin' || roles.includes(stats.role));
+  if (!tabs.some(([k]) => k === state.adminTab)) state.adminTab = tabs[0][0];
 
   $app.innerHTML = `
     <div class="row">
       <h1 style="margin:0">Staff panel</h1>
+      <span class="pill st-paid">${esc(stats.role.replace('_', ' '))}</span>
+      ${stats.role === 'admin' ? '' : `<span class="muted small">${esc(stats.name)}</span>`}
       <span class="spacer"></span>
       <button class="btn btn-sm btn-light" id="alogout">Log out</button>
     </div>
@@ -1217,6 +1335,7 @@ async function pageAdmin() {
   const body = document.getElementById('adminBody');
 
   if (state.adminTab === 'orders') await adminOrders(body);
+  if (state.adminTab === 'products') await adminProducts(body);
   if (state.adminTab === 'stock') await adminStock(body);
   if (state.adminTab === 'tickets') await adminTickets(body);
 }
@@ -1280,6 +1399,111 @@ async function adminOrders(body) {
       });
 
       toast(`Order #${b.dataset.order}: ${b.dataset.to}`);
+      pageAdmin();
+    } catch (ex) {
+      toast(ex.message, true);
+    }
+  };
+}
+
+// ---------- Staff panel: products (create, read, update, delete) ----------
+async function adminProducts(body) {
+  const { products, categories, suppliers } = await api('/admin/products', { admin: true });
+  const option = (value, label, selected) => `<option value="${value}" ${value === selected ? 'selected' : ''}>${esc(label)}</option>`;
+
+  body.innerHTML = `
+    <div class="row" style="margin-bottom:12px">
+      <input id="pfind" style="flex:1;min-width:200px" placeholder="Find by name or SKU">
+      <button class="btn btn-accent" id="padd">+ Add product</button>
+    </div>
+    <div id="pform"></div>
+    <div class="table-wrap"><table>
+      <thead><tr><th></th><th>Product</th><th>Category</th><th>Price</th><th>On hand</th><th>Status</th><th></th></tr></thead>
+      <tbody id="plist"></tbody>
+    </table></div>
+  `;
+
+  const form = document.getElementById('pform');
+  const list = document.getElementById('plist');
+
+  function renderList(q = '') {
+    const found = products.filter((p) => [p.name, p.name_ru, p.sku].join(' ').toLowerCase().includes(q.trim().toLowerCase()));
+    list.innerHTML = found.map((p) => `
+      <tr>
+        <td><img class="admin-thumb" src="${productImage(p)}" alt="" loading="lazy"></td>
+        <td><b>${esc(p.name)}</b><div class="muted small">${esc(p.sku)}</div></td>
+        <td class="small">${esc(p.category)}</td>
+        <td class="nowrap">${money(p.price)}</td>
+        <td>${p.qty_on_hand}</td>
+        <td><span class="pill st-${p.is_active ? 'delivered' : 'cancelled'}">${p.is_active ? 'visible' : 'hidden'}</span></td>
+        <td class="nowrap">
+          <button class="btn btn-sm btn-light" data-edit="${p.product_id}">Edit</button>
+          ${p.is_active ? `<button class="btn btn-sm btn-danger" data-del="${p.product_id}">Delete</button>` : ''}
+        </td>
+      </tr>`).join('') || '<tr><td colspan="7" class="muted">No products found</td></tr>';
+  }
+
+  function openForm(p) {
+    const isNew = !p;
+    p = p || { qty_on_hand: 0, reorder_level: 5, is_active: true };
+    form.innerHTML = `
+      <form class="card" style="margin-bottom:14px">
+        <h3 style="margin-top:0">${isNew ? 'New product' : 'Edit product'}</h3>
+        <div class="form-grid">
+          <div><label for="f_name">Name (English)</label><input id="f_name" name="name" maxlength="150" required value="${esc(p.name)}"></div>
+          <div><label for="f_name_ru">Name (Russian)</label><input id="f_name_ru" name="name_ru" maxlength="150" value="${esc(p.name_ru)}"></div>
+          <div><label for="f_sku">SKU</label><input id="f_sku" name="sku" maxlength="30" required value="${esc(p.sku)}"></div>
+          <div><label for="f_price">Price, ₸</label><input id="f_price" name="price" type="number" min="1" step="0.01" required value="${esc(p.price)}"></div>
+          <div><label for="f_cat">Category</label><select id="f_cat" name="category_id">${categories.map((c) => option(c.category_id, c.name, p.category_id)).join('')}</select></div>
+          <div><label for="f_sup">Supplier</label><select id="f_sup" name="supplier_id">${suppliers.map((s) => option(s.supplier_id, s.company_name, p.supplier_id)).join('')}</select></div>
+          <div><label for="f_qty">On hand</label><input id="f_qty" name="qty_on_hand" type="number" min="0" required value="${p.qty_on_hand}"></div>
+          <div><label for="f_level">Reorder at</label><input id="f_level" name="reorder_level" type="number" min="0" required value="${p.reorder_level}"></div>
+          <div><label for="f_desc">Description (English)</label><textarea id="f_desc" name="description" rows="3"></textarea></div>
+          <div><label for="f_desc_ru">Description (Russian)</label><textarea id="f_desc_ru" name="description_ru" rows="3"></textarea></div>
+        </div>
+        <label for="f_img">Image link</label><input id="f_img" name="image_url" type="url" maxlength="500" placeholder="https://" value="${esc(p.image_url)}">
+        <label class="option"><input type="checkbox" name="is_active" ${p.is_active ? 'checked' : ''}> <span>Visible in the catalog</span></label>
+        <div class="error"></div>
+        <div class="row"><button class="btn btn-accent">Save</button><button type="button" class="btn btn-light" data-close>Close</button></div>
+      </form>`;
+    const el = form.querySelector('form');
+    // .value is not translated by the language observer, so the real text is edited
+    el.elements.description.value = p.description || '';
+    el.elements.description_ru.value = p.description_ru || '';
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    el.querySelector('[data-close]').onclick = () => { form.innerHTML = ''; };
+
+    el.onsubmit = async (e) => {
+      e.preventDefault();
+      const data = Object.fromEntries(new FormData(el));
+      data.is_active = el.elements.is_active.checked;
+      try {
+        await api('/admin/products' + (isNew ? '' : '/' + p.product_id), { method: isNew ? 'POST' : 'PUT', admin: true, body: data });
+        categoriesCache = null; // a category can become empty or appear again
+        toast('Product saved');
+        pageAdmin();
+      } catch (ex) {
+        el.querySelector('.error').textContent = ex.message;
+      }
+    };
+  }
+
+  renderList();
+  document.getElementById('pfind').oninput = (e) => renderList(e.target.value);
+  document.getElementById('padd').onclick = () => openForm();
+
+  list.onclick = async (e) => {
+    const edit = e.target.closest('button[data-edit]');
+    const del = e.target.closest('button[data-del]');
+    if (edit) openForm(products.find((p) => p.product_id === Number(edit.dataset.edit)));
+    if (!del) return;
+
+    const p = products.find((x) => x.product_id === Number(del.dataset.del));
+    if (!confirm(translateText(`Delete "${p.name}"?`))) return;
+    try {
+      const { result } = await api('/admin/products/' + p.product_id, { method: 'DELETE', admin: true });
+      categoriesCache = null;
+      toast(result === 'deleted' ? 'Product deleted' : 'This product has orders or reviews, so it was hidden from the catalog');
       pageAdmin();
     } catch (ex) {
       toast(ex.message, true);

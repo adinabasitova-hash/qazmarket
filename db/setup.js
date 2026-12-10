@@ -7,6 +7,7 @@ const bcrypt = require('bcryptjs');
 const pool = require('../src/db');
 
 const read = (file) => fs.readFileSync(path.join(__dirname, file), 'utf8');
+const readSeed = (file) => read(path.join('..', 'seed', file));
 
 async function run() {
   const client = await pool.connect();
@@ -15,7 +16,13 @@ async function run() {
     await client.query(read('schema.sql'));
 
     console.log('2/4  Catalog, suppliers, couriers, staff, stock (seed.sql) ...');
-    await client.query(read('seed.sql'));
+    await client.query(readSeed('seed.sql'));
+
+    await client.query(readSeed('seed_ru.sql'));
+    // the admin signs in with ADMIN_PASSWORD, the other employees with their own password
+    await client.query(
+      `UPDATE employees SET password_hash = $1 WHERE role <> 'admin'`, [await bcrypt.hash('staff1234', 10)]
+    );
 
     console.log('3/4  Demo customers ...');
     const hash = await bcrypt.hash('demo1234', 10);
@@ -35,7 +42,7 @@ async function run() {
     );
 
     console.log('4/4  Sample orders, reviews, tickets (seed_orders.sql) ...');
-    await client.query(read('seed_orders.sql'));
+    await client.query(readSeed('seed_orders.sql'));
 
     const { rows } = await client.query(
       `SELECT (SELECT COUNT(*) FROM products) AS products,
@@ -44,6 +51,7 @@ async function run() {
     );
     console.log(`\nDone! products: ${rows[0].products}, orders: ${rows[0].orders}, customers: ${rows[0].customers}`);
     console.log('Customer login: demo@qazmarket.kz / demo1234');
+    console.log('Staff login:    sales@ / warehouse@ / support@ / finance@qazmarket.kz / staff1234');
     console.log(`Admin password: ${process.env.ADMIN_PASSWORD || 'admin123'}`);
   } finally {
     client.release();

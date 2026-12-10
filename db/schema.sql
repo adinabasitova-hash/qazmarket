@@ -28,13 +28,15 @@ CREATE TABLE employees (
     full_name       VARCHAR(100) NOT NULL,
     email           VARCHAR(120) NOT NULL UNIQUE,
     role            VARCHAR(30)  NOT NULL
-        CHECK (role IN ('admin','sales_manager','warehouse','support','finance'))
+        CHECK (role IN ('admin','sales_manager','warehouse','support','finance')),
+    password_hash   VARCHAR(255)
 );
 
 -- ========== CATALOG & SUPPLY (SCM) ==========
 CREATE TABLE categories (
     category_id     SERIAL PRIMARY KEY,
     name            VARCHAR(60) NOT NULL UNIQUE,
+    name_ru         VARCHAR(60),
     parent_id       INT REFERENCES categories(category_id)
 );
 
@@ -53,7 +55,10 @@ CREATE TABLE products (
     supplier_id     INT NOT NULL REFERENCES suppliers(supplier_id),
     sku             VARCHAR(30)  NOT NULL UNIQUE,
     name            VARCHAR(150) NOT NULL,
+    name_ru         VARCHAR(150),
     description     TEXT,
+    description_ru  TEXT,
+    image_url       VARCHAR(500),
     price           NUMERIC(10,2) NOT NULL CHECK (price > 0),
     is_active       BOOLEAN NOT NULL DEFAULT TRUE
 );

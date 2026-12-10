@@ -1,11 +1,11 @@
 
 const router = require('express').Router();
 const pool = require('../db');
-const { ah, requireCustomer } = require('../helpers');
+const { ah, requireCustomer, likePattern } = require('../helpers');
 
 const PRODUCT_SELECT = `
-  SELECT p.product_id, p.sku, p.name, p.description, p.price, p.category_id,
-         c.name AS category,
+  SELECT p.product_id, p.sku, p.name, p.name_ru, p.description, p.description_ru, p.image_url, p.price, p.category_id,
+         c.name AS category, c.name_ru AS category_ru,
          GREATEST(i.qty_on_hand - i.qty_reserved, 0) AS available,
          ROUND(AVG(r.rating), 1) AS rating,
          COUNT(r.review_id) AS reviews_count
@@ -18,11 +18,11 @@ const PRODUCT_SELECT = `
 // GET /api/products/categories
 router.get('/categories', ah(async (req, res) => {
   const { rows } = await pool.query(`
-    SELECT c.category_id, c.name
+    SELECT c.category_id, c.name, c.name_ru
     FROM categories c
     JOIN products p USING (category_id)
     WHERE p.is_active = TRUE
-    GROUP BY c.category_id, c.name
+    GROUP BY c.category_id
     ORDER BY c.category_id
   `);
   res.json(rows);
@@ -34,11 +34,11 @@ router.get('/', ah(async (req, res) => {
   const where = ['p.is_active'];
   const params = [];
 
-  // Search
+  // Search: product name, description, SKU or category, in English and Russian
   if (req.query.q) {
-    params.push(`%${req.query.q}%`);
+    params.push(likePattern(req.query.q));
     where.push(
-      `(p.name ILIKE $${params.length} OR p.description ILIKE $${params.length})`
+      `concat_ws(' | ', p.name, p.name_ru, p.description, p.description_ru, p.sku, c.name, c.name_ru) ILIKE $${params.length}`
     );
   }
 
@@ -71,7 +71,7 @@ router.get('/', ah(async (req, res) => {
   const { rows } = await pool.query(
     `${PRODUCT_SELECT}
      WHERE ${where.join(' AND ')}
-     GROUP BY p.product_id, c.name, i.qty_on_hand, i.qty_reserved
+     GROUP BY p.product_id, c.category_id, i.qty_on_hand, i.qty_reserved
      ${having}
      ORDER BY ${orderBy}`,
     params
@@ -84,8 +84,8 @@ router.get('/', ah(async (req, res) => {
 router.get('/:id', ah(async (req, res) => {
   const { rows } = await pool.query(
     `${PRODUCT_SELECT}
-     WHERE p.product_id = $1
-     GROUP BY p.product_id, c.name, i.qty_on_hand, i.qty_reserved`,
+     WHERE p.product_id = $1 AND p.is_active
+     GROUP BY p.product_id, c.category_id, i.qty_on_hand, i.qty_reserved`,
     [Number(req.params.id)]
   );
 

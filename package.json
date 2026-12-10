@@ -8,6 +8,7 @@
     "start": "node server.js",
     "dev": "node --watch server.js",
     "db:setup": "node db/setup.js",
+    "db:migrate": "node db/migrate.js",
     "db:kaspi": "node db/migrate_kaspi.js",
     "test": "DATABASE_URL=postgres://postgres:postgres@localhost:5432/qazmarket_test jest --forceExit"
   },

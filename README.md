@@ -1,17 +1,71 @@
-# QazMarket: интернет-магазин (Node.js + Express + PostgreSQL)
+# QazMarket: online shop
 
-Это рабочий сайт для проекта по Introduction to Information Systems. В нём есть:
+| | |
+|---|---|
+| **Course** | Introduction to Information Systems |
+| **Lecture time** | TODO |
+| **Group number and name** | TODO |
+| **Team number** | TODO |
+| **Project name** | QazMarket (Online Shop) |
 
-- каталог товаров;
-- корзина и оформление заказа с оплатой;
-- страница «мои заказы»;
-- поддержка (вопросы, жалобы, возвраты);
-- отзывы;
-- панель сотрудника: заказы, склад, закупки у поставщиков, тикеты.
+| Student ID | GitHub username | Contribution |
+|---|---|---|
+| TODO | [adinabasitova-hash](https://github.com/adinabasitova-hash) | First version of the shop, database, category filter, API tests 1–20 |
+| TODO | [BaltinMiras](https://github.com/BaltinMiras) | Sports catalog, English / Russian interface, light and dark theme |
+| TODO | [yerzhastaltus-star](https://github.com/yerzhastaltus-star) | Kaspi payment page and Telegram bot |
+| TODO | [TulegenovAmir](https://github.com/TulegenovAmir) | Home page: navigation to the catalog |
+| TODO | [darkhanerlan8-hash](https://github.com/darkhanerlan8-hash) | Product management, staff roles, two-language search, tests 21–32, documentation (with AI, see [AI_USAGE.md](AI_USAGE.md)) |
 
-Все данные хранятся в PostgreSQL, в тех же 15 таблицах, что в отчёте (ERD).
+## What the system does
+
+QazMarket is a shop for sports nutrition and training gear. A customer finds a product, pays and follows the order. Employees process the same order in the staff panel: sales, warehouse, finance and support work with one PostgreSQL database of 15 tables.
+
+## Status of the demo components
+
+| Component | Status | What to show |
+|---|---|---|
+| **5+ functions** | Works | Registration and login, cart and checkout, payment (simulated card, Kaspi through Telegram, cash), order tracking and cancelling, reviews, support tickets, stock and purchases |
+| **Multi-language** | Works | English and Russian: interface, catalog, messages, staff panel. Button in the header |
+| **Search** | Works | One search field, three data types: products, categories, the customer's own orders. In English and Russian, also by SKU and tracking number |
+| **Admin panel** | Works | `#/admin`: create, read, update and delete products; orders, stock, tickets; five roles |
+
+## Quick start
+
+Node.js 18+ and PostgreSQL are required. Detailed steps in Russian are below.
+
+```bash
+git clone https://github.com/adinabasitova-hash/qazmarket.git
+cd qazmarket
+sudo service postgresql start
+sudo -u postgres psql -c "ALTER USER postgres PASSWORD 'postgres';"
+sudo -u postgres createdb qazmarket
+cp .env.example .env
+npm install
+npm run db:setup          # creates the tables and loads demo data (deletes old data!)
+npm start                 # http://localhost:3000
+```
+
+**Already have the database from an older version?** After `git pull` run `npm run db:migrate`. It adds the new columns and keeps your data.
+
+Tests use a separate database:
+
+```bash
+sudo -u postgres createdb qazmarket_test
+DATABASE_URL=postgres://postgres:postgres@localhost:5432/qazmarket_test npm run db:setup
+npm test
+```
+
+## Documents
+
+- [Aim and objectives](docs/01-aim-and-objectives.md)
+- [Competitor analysis and SWOT](docs/02-competitors-and-swot.md)
+- [Use-case diagram](docs/03-use-case-diagram.md)
+- [ER diagram](docs/04-er-diagram.md)
+- [AI usage](AI_USAGE.md)
 
 ---
+
+# Подробная инструкция
 
 ## 1. Что нужно установить (один раз, в WSL Ubuntu)
 
@@ -70,7 +124,13 @@ npm start                 # запустить сайт
 |---|---|---|
 | Покупатель | demo@qazmarket.kz | demo1234 |
 | Второй покупатель | daniyar@qazmarket.kz | demo1234 |
-| Сотрудник (вкладка **Staff**) | — | admin123 |
+| Администратор (вкладка **Staff**) | почту оставить пустой | admin123 |
+| Менеджер по продажам | sales@qazmarket.kz | staff1234 |
+| Склад | warehouse@qazmarket.kz | staff1234 |
+| Поддержка | support@qazmarket.kz | staff1234 |
+| Финансы (только просмотр заказов) | finance@qazmarket.kz | staff1234 |
+
+Это демо-пароли для локального запуска. На настоящем сервере их нужно сменить.
 
 Тестовая оплата: любая карта из 16 цифр проходит. Карта, которая заканчивается на **0000**, отклоняется.
 
@@ -125,11 +185,18 @@ SELECT name, qty_on_hand, qty_reserved, qty_on_hand - qty_reserved AS available
 qazmarket/
 ├── server.js                 запуск сервера, подключение всех маршрутов
 ├── .env.example              настройки (скопировать в .env)
+├── docs/                     цель, конкуренты, SWOT, use-case и ER диаграммы
+├── AI_USAGE.md               какие AI-инструменты использовали
 ├── db/
 │   ├── schema.sql            15 таблиц (как в ERD)
+│   ├── setup.js              npm run db:setup: таблицы + демо-данные (старые данные удаляются)
+│   ├── migrate.js            npm run db:migrate: обновить старую базу без потери данных
+│   └── check-db.js           проверка подключения к базе
+├── seed/
 │   ├── seed.sql              категории, товары, склад, поставщики, курьеры, сотрудники
-│   ├── seed_orders.sql       демо-заказы, отзывы, тикеты
-│   └── setup.js              npm run db:setup: выполняет всё выше
+│   ├── seed_ru.sql           русские названия товаров и категорий
+│   └── seed_orders.sql       демо-заказы, отзывы, тикеты
+├── tests/api.test.js         тесты API (npm test)
 ├── src/
 │   ├── db.js                 подключение к PostgreSQL (пул соединений)
 │   ├── helpers.js            сессии (логин), обработка ошибок
@@ -139,7 +206,9 @@ qazmarket/
 │       ├── products.js       каталог, поиск, отзывы                    (Sales / CRM)
 │       ├── orders.js         оформление заказа + оплата + резерв       (Sales / Finance / SCM)
 │       ├── support.js        вопросы, жалобы, возвраты                 (CRM)
-│       └── admin.js          панель сотрудника: заказы, склад, закупки (ERP / SCM)
+│       ├── search.js         поиск по категориям и своим заказам
+│       ├── admin.js          панель сотрудника: заказы, склад, закупки (ERP / SCM), доступ по ролям
+│       └── adminProducts.js  создание, изменение и удаление товаров
 └── public/                   фронтенд (HTML + CSS + обычный JavaScript)
     ├── index.html
     ├── style.css
@@ -190,10 +259,10 @@ TELEGRAM_ADMIN_CHAT_ID=твой chat id
 ```
 Без этих строк сайт работает, просто бот выключен (заказы Kaspi можно подтверждать в панели Staff).
 
-Для уже созданной базы один раз выполни `npm run db:kaspi` (данные не удаляются).
+Для уже созданной базы один раз выполни `npm run db:migrate` (данные не удаляются).
 
 ## Interface language and appearance
 
-The storefront now includes header controls for **English / Русский** and **light / dark** appearance. The selected language and theme are saved in the browser (`localStorage`) and remain selected after refresh. The translations cover the storefront, product catalog and descriptions, cart, checkout, order history, support pages, staff dashboard, seeded demo reviews and common API validation messages. Product/customer-entered content is not automatically translated.
+The storefront now includes header controls for **English / Русский** and **light / dark** appearance. The selected language and theme are saved in the browser (`localStorage`) and remain selected after refresh. The translations cover the storefront, product catalog and descriptions, cart, checkout, order history, support pages, staff dashboard, seeded demo reviews and common API validation messages. Products have their own Russian name and description in the database, edited in the staff panel. Text written by customers is not translated.
 
-These settings are frontend-only and do not require database migrations. When updating an existing deployment, replace the project files with this version and keep your existing `.env` file and database configuration unchanged.
+These settings are frontend-only and do not require database migrations (the Russian catalog names do: `npm run db:migrate`). When updating an existing deployment, replace the project files with this version and keep your existing `.env` file and database configuration unchanged.
