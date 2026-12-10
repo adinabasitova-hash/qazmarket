@@ -370,43 +370,20 @@ const state = {
 const ICONS = { 1: '🥤', 2: '💧', 3: '🍫', 4: '🧴', 5: '🏋️', 6: '🦵' };
 const icon = (categoryId) => ICONS[categoryId] || '📦';
 
-const PRODUCT_IMAGES = {
-  1: 'https://images.unsplash.com/photo-1579722821273-0f6c7d44362f?auto=format&fit=crop&w=900&q=85',
-  2: 'https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?auto=format&fit=crop&w=900&q=85',
-  3: 'https://images.unsplash.com/photo-1593095948071-474c5cc2989d?auto=format&fit=crop&w=900&q=85',
-  4: 'https://images.unsplash.com/photo-1594737625785-a6cbdabd333c?auto=format&fit=crop&w=900&q=85',
-  5: 'https://images.unsplash.com/photo-1611930022073-b7a4ba5fcccd?auto=format&fit=crop&w=900&q=85',
-  6: 'https://images.unsplash.com/photo-1593095948071-474c5cc2989d?auto=format&fit=crop&w=900&q=85',
-  7: 'https://images.unsplash.com/photo-1579722821273-0f6c7d44362f?auto=format&fit=crop&w=900&q=85',
-  8: 'https://images.unsplash.com/photo-1594737625785-a6cbdabd333c?auto=format&fit=crop&w=900&q=85',
-  9: 'https://images.unsplash.com/photo-1594737625785-a6cbdabd333c?auto=format&fit=crop&w=900&q=85',
-  10: 'https://images.unsplash.com/photo-1512290923902-8a9f81dc236c?auto=format&fit=crop&w=900&q=85',
-  11: 'https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=900&q=85',
-  12: 'https://images.unsplash.com/photo-1551024709-8f23befc6f87?auto=format&fit=crop&w=900&q=85',
-  13: 'https://images.unsplash.com/photo-1622483767028-3f66f32aef97?auto=format&fit=crop&w=900&q=85',
-  14: 'https://images.unsplash.com/photo-1622483767028-3f66f32aef97?auto=format&fit=crop&w=900&q=85',
-  15: 'https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&w=900&q=85',
-  16: 'https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&w=900&q=85',
-  17: 'https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&w=900&q=85',
-  18: 'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=900&q=85',
-  19: 'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=900&q=85',
-  20: 'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=900&q=85',
-  21: 'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=900&q=85',
-  22: 'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=900&q=85',
-  23: 'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=900&q=85',
-  24: 'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=900&q=85',
-  25: 'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=900&q=85',
-  26: 'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=900&q=85',
-  27: 'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=900&q=85',
-  28: 'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=900&q=85',
-  29: 'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=900&q=85',
-  30: 'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=900&q=85'
-};
+// demo products have their own picture: public/images/products/<SKU>.png
+const SKUS_WITH_IMAGE = new Set([
+  'SUP-WHEY-900', 'SUP-WHEY-CHOC', 'SUP-ISO-700', 'SUP-CASEIN-750', 'SUP-CREAT-300',
+  'SUP-CREAT-500', 'SUP-GAIN-1K', 'SUP-GAIN-3K', 'SUP-EAA-300', 'SUP-MAG-60',
+  'HYD-ELECT-20', 'HYD-ELECT-500', 'SNK-BAR-BOX', 'SNK-BAR-1', 'ACC-SHAKER-700',
+  'ACC-BOTTLE-1L', 'ACC-BOTTLE-750', 'GEAR-GLOVE', 'GEAR-GRIP', 'GEAR-BELT',
+  'GEAR-STRAPS', 'GEAR-WRIST', 'GEAR-WRISTBAND', 'SUP-KNEE', 'SUP-ELBOW',
+  'SUP-ANKLE', 'WEIGHT-CUFF-1', 'WEIGHT-CUFF-2', 'WEIGHT-VEST-5', 'WEIGHT-VEST-10',
+]);
 
 // own picture from the staff panel -> demo picture -> neutral placeholder
 const NO_IMAGE = 'data:image/svg+xml,' + encodeURIComponent(
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 60"><rect width="90" height="60" fill="#e8ebe7"/><path d="M35 24l10-5 10 5v13l-10 5-10-5zM35 24l10 5 10-5M45 29v13" fill="none" stroke="#8a968d" stroke-width="1.5"/></svg>');
-const productImage = (p) => esc(p.image_url || PRODUCT_IMAGES[p.product_id] || NO_IMAGE);
+const productImage = (p) => esc(p.image_url || (SKUS_WITH_IMAGE.has(p.sku) ? `images/products/${p.sku}.png` : NO_IMAGE));
 
 function esc(value) {
   return String(value ?? '').replace(/[&<>"']/g, (ch) =>
@@ -481,7 +458,7 @@ function addToCart(p, quantity = 1) {
   }
 
   if (item) item.quantity += quantity;
-  else state.cart.push({ product_id: p.product_id, name: p.name, price: p.price, category_id: p.category_id, image_url: p.image_url, quantity, available: p.available });
+  else state.cart.push({ product_id: p.product_id, name: p.name, price: p.price, category_id: p.category_id, sku: p.sku, image_url: p.image_url, quantity, available: p.available });
 
   saveCart();
   toast(`Added to cart: ${p.name}`);
